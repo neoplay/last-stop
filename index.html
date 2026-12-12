@@ -32,9 +32,9 @@ button{font:inherit;cursor:pointer}
 </head>
 <body>
 <style>
-#game{position:fixed;inset:0;overflow:hidden}
+#game{position:fixed;inset:0;height:var(--app-h,auto);overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-.tilt{position:absolute;inset:0;pointer-events:none;backdrop-filter:blur(2.6px);-webkit-backdrop-filter:blur(2.6px);-webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 24%,transparent 74%,#000 100%);mask-image:linear-gradient(to bottom,#000 0%,transparent 24%,transparent 74%,#000 100%)}
+.tilt{position:absolute;inset:0;pointer-events:none;backdrop-filter:blur(2.6px);-webkit-backdrop-filter:blur(2.6px);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,transparent 74%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,transparent 74%,#000 100%)}
 .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(0,0,0,.35))}
 .p{position:absolute;background:linear-gradient(140deg,rgba(255,255,255,.18),rgba(255,255,255,.04) 42%,rgba(255,255,255,.02) 60%,rgba(255,255,255,.09)),var(--glass);border:1px solid var(--rim);border-radius:20px;
   backdrop-filter:blur(20px) saturate(170%) brightness(.92);-webkit-backdrop-filter:blur(20px) saturate(170%) brightness(.92);
@@ -248,7 +248,7 @@ kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.12);color:var(--
 </div>
 
 <style>
-.over{position:fixed;inset:0;overflow:auto;padding:max(20px,env(safe-area-inset-top)) 20px 20px;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
+.over{position:fixed;inset:0;height:var(--app-h,auto);overflow:auto;padding:max(20px,env(safe-area-inset-top)) 20px 20px;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
 .seedt b,input{user-select:text;-webkit-user-select:text}
 button,canvas,.tpad,.gc,.bp,.cw{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .over[hidden]{display:none}
@@ -652,6 +652,7 @@ ST.forEach((s,i)=>objs.push({k:s.px+s.py-.3,draw:()=>station(s,i)}));
 let litTh=.35,W=0,H=0,S=1,ox=0,oy=0,hw=32,hh=16,zh=26,night=false,dim=1,dark=false;
 function resize(){const r=stage.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
   const top=W<760?Math.min(120,H*.14):Math.min(96,H*.15),bot=W<760?Math.min(70,H*.08):Math.min(96,H*.04);S=Math.min(W/740,(H-top-bot)/520);hw=32*S;hh=16*S;zh=26*S;ox=W/2;oy=top+(H-top-bot-510*S)/2+92*S}
+function appH(){if(navigator.standalone){const l=matchMedia('(orientation:landscape)').matches,a=screen.width,b=screen.height;document.documentElement.style.setProperty('--app-h',(l?Math.min(a,b):Math.max(a,b))+'px')}}appH();addEventListener('orientationchange',()=>setTimeout(appH,300));addEventListener('resize',appH);
 const ro=new ResizeObserver(resize);ro.observe($('game'));
 const P=(x,y,z=0)=>[ox+(x-y)*hw,oy+(x+y)*hh-z*zh];
 function shade(hex,f,lit){const n=parseInt(hex.slice(1),16),k=lit?1:dim,b=!lit&&dim<.9?22:0;
