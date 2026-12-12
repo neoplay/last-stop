@@ -1,6 +1,6 @@
 // Last Stop service worker: makes the game installable and playable offline.
 // Raise VERSION when the list of core files changes.
-const VERSION = 'laststop-v6';
+const VERSION = 'laststop-v7';
 const FONTS = 'laststop-fonts';
 const CORE = [
   './',
