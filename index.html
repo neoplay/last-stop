@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Last Stop">
+<script>self.APP_VERSION='1.0.3'</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -1435,7 +1436,8 @@ function howtoScreen(){inColl=true;
   <li>Im Schichtwechsel nach jeder Schicht stellst du Personal an, das jede Abrechnung verstärkt.</li>
   <li>Vor jedem Run wählst du im <b>Depot</b> deine Tram. Jeder Sieg schaltet eine neue frei.</li>
   <li>Überstehe die Rushhour von Tag 7, dann hast du gewonnen. Danach kannst du endlos weiterfahren.</li></ol></div>`)}
-function intro(){inDepot=false;inColl=false;const sv=getSave();const bd=Math.floor(best/3)+1,bs=SHIFT[best%3];
+self.canReload=()=>state==='menu'||state==='over';
+function intro(){if(self.pendingReload){location.reload();return}inDepot=false;inColl=false;const sv=getSave();const bd=Math.floor(best/3)+1,bs=SHIFT[best%3];
   show('menu',`<div class="title"><div><h1 class="logo disp">Last<span>Stop</span></h1>
   <p class="tag">Jeder Halt ist eine Wette: Mitnehmen oder durchfahren? Sammle Gruppen, halte die Kette am Laufen und überlebe die Rushhour.</p>
   <div class="mbtns">${sv?`<button class="big pri disp cont" data-act="cont" data-primary>Fortsetzen<small>Tag ${sv.day}${sv.endless?' · Endlos':''} · ${SHIFT[sv.shift]} · $${sv.money}</small></button>`:''}<div class="srow"><button class="big ${sv?'':'pri '}disp" data-act="go" ${sv?'':'data-primary'}>${sv?'Neuer Run':'Run starten'}</button><button class="seedb${seedIn?' on':''}" data-act="seedtg" aria-label="Seed eingeben" data-tt="txt:Run mit Seed starten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg></button></div>
@@ -1443,7 +1445,7 @@ function intro(){inDepot=false;inColl=false;const sv=getSave();const bd=Math.flo
   <button class="big disp" data-act="coll">Sammlung</button>
   <button class="big disp" data-act="howto">Anleitung</button>
   ${document.fullscreenEnabled?'<button class="big disp" data-act="fs">Vollbild</button>':''}</div>
-  <p class="best">${wins?`${wins}× gewonnen · `:''}${best?`Weitester Run: Tag ${bd} · ${bs}`:'Noch kein Run gefahren'}</p></div>
+  <p class="best">${wins?`${wins}× gewonnen · `:''}${best?`Weitester Run: Tag ${bd} · ${bs}`:'Noch kein Run gefahren'}${self.APP_VERSION?` · v${self.APP_VERSION}`:''}</p></div>
   <div></div></div>`)}
 function pause(){if(state!=='play')return;state='pause';drive=brk=false;
   show('dim',`<div class="p panel sm pz"><button class="xb" data-act="resume" aria-label="Weiter" data-primary><svg viewBox="0 0 24 24"><path d="M5.5 5l13 13.5M18.5 5.5L5 18.5"/></svg></button><h2 class="disp">Pause</h2><p>Tag ${day} · ${SHIFT[shift]}, noch ${Math.ceil(time)} Sekunden</p>${seedTag()}
@@ -1553,6 +1555,15 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);if
 requestAnimationFrame(loop);
 }
 </script>
-<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>
+if('serviceWorker'in navigator){
+  const had=!!navigator.serviceWorker.controller;let done=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;if(self.canReload&&!self.canReload())self.pendingReload=true;else location.reload()}});
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
+    r.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})});
+  }).catch(()=>{}));
+}
+</script>
 </body>
 </html>

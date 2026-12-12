@@ -1,6 +1,6 @@
 // Last Stop service worker: makes the game installable and playable offline.
 // Raise VERSION when the list of core files changes.
-const VERSION = 'laststop-v2';
+const VERSION = 'laststop-v3';
 const FONTS = 'laststop-fonts';
 const CORE = [
   './',
@@ -32,10 +32,11 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // The game page: try the network first so updates arrive, fall back to the cached copy offline.
+  // The game page: always ask the network first (bypassing the HTTP cache) so updates arrive,
+  // fall back to the cached copy offline.
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res; })
         .catch(() => caches.match('./index.html'))
     );
