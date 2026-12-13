@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Last Stop">
-<script>self.APP_VERSION='1.0.9'</script>
+<script>self.APP_VERSION='1.0.10'</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -133,7 +133,7 @@ button{font:inherit;cursor:pointer}
 .bc small{font-size:12px;color:var(--soft);display:block}
 .load{display:flex;gap:4px;min-height:22px;align-items:center;flex-wrap:wrap;max-width:240px}
 .load i{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.75)}
-.load i.big{width:26px;border-radius:8px}
+.load i.two{width:26px;border-radius:8px}
 .load i.vip{border-color:#ffd166;box-shadow:0 0 0 2px #ffd166}.load i.kid{width:12px;height:12px}.load i.tour{border-style:dotted}.load i.pend{border-color:#6b4a32}
 .load em{font-style:normal;color:var(--soft);font-size:14px;margin-left:4px;font-variant-numeric:tabular-nums}
 .spd{width:110px;height:10px;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden;margin:6px 0}
@@ -1142,7 +1142,7 @@ function drawBoard(){const el=$('board');if(state!=='play'||dock<0||!visit){if(!
 $('board').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b||b.disabled)return;if(b.dataset.b==='all')boardAll();else board(+b.dataset.b)});
 
 /* ---------- Anzeige ---------- */
-function drawLoad(){$('load').innerHTML=onb.map((q,oi)=>`<i class="${q.big&&!up.nieder?'big':''} ${q.k||''}" style="background:${ST[q.d].c}" data-tt="onb:${oi}"></i>`).join('')+`<em>${used()}/${cap()}</em>`}
+function drawLoad(){$('load').innerHTML=onb.map((q,oi)=>`<i class="${q.big&&!up.nieder?'two':''} ${q.k||''}" style="background:${ST[q.d].c}" data-tt="onb:${oi}"></i>`).join('')+`<em>${used()}/${cap()}</em>`}
 function drawCrew(){$('crew').innerHTML=crew.length?crew.map((j,ci)=>{const d=POOL.find(p=>p.id===j.id);return `<div class="cw ${ci===offIdx&&state==='play'?'off':''}" data-tt="crew:${ci}" style="transform:rotate(${(ci-(crew.length-1)/2)*6}deg) translateY(${Math.abs(ci-(crew.length-1)/2)*4}px)">${card({key:'p:'+d.id,n:d.n,d:'',kind:'',rare:d.r})}</div>`}).join(''):'<span class="none">Noch niemand. Nach jeder Schicht stellst du im Schichtwechsel Personal an.</span>'}
 let lastMsg='';
 function hud(){
