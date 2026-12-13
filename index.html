@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Last Stop">
-<script>self.APP_VERSION='1.0.8'</script>
+<script>self.APP_VERSION='1.0.9'</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -1304,7 +1304,7 @@ function openPack(p){
   if(p.id==='hs'){const free=ST.map((_,i)=>i).filter(i=>!stUp[i]),pool=free.length?free:ST.map((_,i)=>i);
     const ks=pick(Object.keys(STU),3,PR);opts=pick(pool,3,PR).map((i,n)=>{const k=ks[n];return {key:'s:'+k,n:STU[k].n,d:STU[k].d+(stUp[i]?` (ersetzt ${STU[stUp[i]].n})`:''),kind:'Haltestelle '+ST[i].n,a:()=>{stUp[i]=k}}})}
   if(p.id==='fp')opts=pickF(HANDS,3,PR,h=>hl_[h.id]>1?2:1).map(h=>{const lv=hl_[h.id],a=hv(h);return {key:'h:'+h.id,n:h.n,d:`${h.d}. Stufe ${lv} → ${lv+1}: +${h.sb} Punkte, +${h.sm} Bonus`,kind:`Ausstieg · jetzt ${a.b} × ${a.m}`,a:()=>{hl_[h.id]++}}});
-  if(p.id==='fg')opts=pick(Object.keys(PT),3,PR).map(k=>({key:'g:'+k,n:PT[k].n,d:PT[k].d,kind:pk[k]?`Fahrgast · Stufe ${pk[k]} → ${pk[k]+1}`:'Fahrgast · neu',a:()=>{pk[k]++}}));
+  if(p.id==='fg')opts=pickF(Object.keys(PT),3,PR,k=>pk[k]?2:1).map(k=>({key:'g:'+k,n:PT[k].n,d:PT[k].d,kind:pk[k]?`Fahrgast · Stufe ${pk[k]} → ${pk[k]+1}`:'Fahrgast · neu',a:()=>{pk[k]++}}));
   packView={p,opts};opts.forEach(o=>{o.isNew=!found.has(o.key);discover(o.key)});const tok=++packTok,fast=reduce;
   const [pa,pb]=PK_C[p.id],sp=Array.from({length:26},(_,k)=>`<i style="--ang:${k*360/26+Math.random()*8}deg;--d:${160+Math.random()*200}px;--s:${4+Math.random()*6}px;--t:${.6+Math.random()*.5}s"></i>`).join('');
   show('dim opn-bg',`<div class="opening" id="opn" style="--a:${pa};--b:${pb}"><div class="rays"></div><div class="halo"></div><div class="pk main">${packEl(p,false)}</div><div class="pk half top">${packEl(p,false)}</div><div class="pk half bot">${packEl(p,false)}</div><div class="ring"></div><div class="ring r2"></div><div class="sparks">${sp}</div></div><div class="wflash"></div>`);
