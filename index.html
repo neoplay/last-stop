@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Last Stop">
-<script>self.APP_VERSION='1.1.0'</script>
+<script>self.APP_VERSION='1.1.1'</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -29,9 +29,27 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07101f;color:var(--in
 button{font:inherit;cursor:pointer}
 .disp{font-family:'Lilita One',Rubik,sans-serif;font-weight:400;letter-spacing:.01em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#1b2f55,#0c1830 70%);transition:opacity .45s,transform .45s;cursor:pointer}
+#splash .ver{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:#8fa3c4;opacity:0;transition:opacity .4s}#splash.go .ver{opacity:1}
+#splash.out{opacity:0;transform:scale(1.06);pointer-events:none}
+#splash .sw{display:flex;flex-direction:column;align-items:center}
+#splash .logo{transform:rotate(-3deg);transform-origin:center;text-align:center;font-size:clamp(84px,24vw,150px)}
+#splash .logo span{display:block}
+#splash .logo i{display:inline-block;font-style:normal;opacity:0;transform:translateY(-60px) scale(.6)}
+#splash.go .logo i{animation:spl .55s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(var(--i)*70ms)}
+@keyframes spl{to{opacity:1;transform:none}}
+#splash .rail{position:relative;width:min(340px,80vw);height:56px;margin-top:26px}
+#splash .rail:after{content:"";position:absolute;left:0;right:0;bottom:4px;height:4px;border-radius:2px;background:#ffd166;transform:scaleX(0);transform-origin:left}
+#splash.go .rail:after{animation:rl .5s .75s ease-out forwards}
+@keyframes rl{to{transform:scaleX(1)}}
+#splash .tr{position:absolute;bottom:0;z-index:1;display:block;left:0;width:96px;opacity:0;transform:translateX(-40px)}
+#splash.go .tr{animation:trm 1.1s 1s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes trm{0%{opacity:0;transform:translateX(-40px)}20%{opacity:1}100%{opacity:1;transform:translateX(calc(min(340px,80vw) - 96px))}}
+@media (prefers-reduced-motion:reduce){#splash.go .logo i,#splash.go .rail:after,#splash.go .tr{animation-duration:.01s;animation-delay:0s}}
 </style>
 </head>
 <body>
+<div id="splash"><div class="sw"><h1 class="logo disp"><i style="--i:0">L</i><i style="--i:1">a</i><i style="--i:2">s</i><i style="--i:3">t</i><span><i style="--i:4">S</i><i style="--i:5">t</i><i style="--i:6">o</i><i style="--i:7">p</i></span></h1><div class="rail"><svg class="tr" viewBox="0 0 72 48"><path d="M36 11L30 3H44" stroke="#aab6c8" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="2" y="11" width="68" height="4" fill="#eef2f7"/><rect x="2" y="14" width="68" height="30" fill="#1d5fa8"/><rect x="2" y="14" width="68" height="11" fill="#f1f4f8"/><rect x="7" y="21" width="17" height="10" fill="#22384f"/><rect x="28" y="21" width="17" height="10" fill="#22384f"/><rect x="49" y="21" width="17" height="10" fill="#22384f"/><rect x="9" y="44" width="14" height="4" rx="1.5" fill="#2b2f36"/><rect x="49" y="44" width="14" height="4" rx="1.5" fill="#2b2f36"/></svg></div></div></div>
 <style>
 #game{position:fixed;inset:0;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -534,6 +552,10 @@ button,canvas,.tpad,.gc,.bp,.cw{-webkit-touch-callout:none;-webkit-tap-highlight
 @media (max-width:760px){.dgrid{grid-template-columns:1fr}.track{grid-template-columns:repeat(3,minmax(0,1fr))}.track .td{grid-column:1/-1;padding:6px}.title{grid-template-columns:1fr;gap:20px}.over.menu{background:rgba(5,12,26,.75)}.panel{padding:18px}.panel h2{font-size:34px}}
 </style>
 <div class="over menu" id="over"></div>
+<script>
+(()=>{const sp=document.getElementById('splash');if(!sp)return;if(self.APP_VERSION)sp.insertAdjacentHTML('beforeend',`<div class="ver">v${self.APP_VERSION}</div>`);let gone=false;const end=()=>{if(gone)return;gone=true;sp.classList.add('out');setTimeout(()=>sp.remove(),500)};sp.addEventListener('pointerdown',end);
+Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]).then(()=>{sp.classList.add('go');setTimeout(end,2500)})})();
+</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1479,8 +1501,7 @@ function howtoScreen(){inColl=true;
   <li>Im Schichtwechsel nach jeder Schicht stellst du Personal an, das jede Abrechnung verstärkt.</li>
   <li>Vor jedem Run wählst du im <b>Depot</b> deine Tram. Jeder Sieg schaltet eine neue frei.</li>
   <li>Überstehe die Rushhour von Tag 7, dann hast du gewonnen. Danach kannst du endlos weiterfahren.</li></ol></div>`)}
-self.canReload=()=>state==='menu'||state==='over';
-function intro(){if(self.pendingReload){location.reload();return}inDepot=false;inColl=false;const sv=getSave();const bd=Math.floor(best/3)+1,bs=SHIFT[best%3];
+function intro(){inDepot=false;inColl=false;const sv=getSave();const bd=Math.floor(best/3)+1,bs=SHIFT[best%3];
   show('menu',`<div class="title"><div><h1 class="logo disp">Last<span>Stop</span></h1>
   <p class="tag">Jeder Halt ist eine Wette: Mitnehmen oder durchfahren? Sammle Gruppen, halte die Kette am Laufen und überlebe die Rushhour.</p>
   <div class="mbtns">${sv?`<button class="big pri disp cont" data-act="cont" data-primary>Fortsetzen<small>Tag ${sv.day}${sv.endless?' · Endlos':''} · ${SHIFT[sv.shift]} · $${sv.money}</small></button>`:''}<div class="srow"><button class="big ${sv?'':'pri '}disp" data-act="go" ${sv?'':'data-primary'}>${sv?'Neuer Run':'Run starten'}</button><button class="seedb${seedIn?' on':''}" data-act="seedtg" aria-label="Seed eingeben" data-tt="txt:Run mit Seed starten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg></button></div>
@@ -1488,7 +1509,7 @@ function intro(){if(self.pendingReload){location.reload();return}inDepot=false;i
   <button class="big disp" data-act="coll">Sammlung</button>
   <button class="big disp" data-act="howto">Anleitung</button>
   <button class="big disp" data-act="opts">Optionen</button></div>
-  <p class="best">${wins?`${wins}× gewonnen · `:''}${best?`Weitester Run: Tag ${bd} · ${bs}`:'Noch kein Run gefahren'}${self.APP_VERSION?` · v${self.APP_VERSION}`:''}</p></div>
+  <p class="best">${wins?`${wins}× gewonnen · `:''}${best?`Weitester Run: Tag ${bd} · ${bs}`:'Noch kein Run gefahren'}</p></div>
   <div></div></div>`)}
 function pause(){if(state!=='play')return;state='pause';drive=brk=false;pauseScreen()}
 function pauseScreen(){
@@ -1618,14 +1639,7 @@ requestAnimationFrame(loop);
 }
 </script>
 <script>
-if('serviceWorker'in navigator){
-  const had=!!navigator.serviceWorker.controller;let done=false;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;if(self.canReload&&!self.canReload())self.pendingReload=true;else location.reload()}});
-  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
-    r.update().catch(()=>{});
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})});
-  }).catch(()=>{}));
-}
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 </script>
 </body>
 </html>
