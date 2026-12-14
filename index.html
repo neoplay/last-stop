@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Last Stop">
-<script>self.APP_VERSION='1.0.12'</script>
+<script>self.APP_VERSION='1.0.13'</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -958,7 +958,7 @@ function saveRun(){try{localStorage.setItem(SAVEK,JSON.stringify({v:1,tramId,run
 function clearSave(){try{localStorage.removeItem(SAVEK)}catch(e){}}
 function getSave(){try{const d=JSON.parse(localStorage.getItem(SAVEK)||'null');return d&&d.v===1?d:null}catch(e){return null}}
 function loadRun(){const d=getSave();if(!d)return false;
-  ({runSeed,endless,money,crew,up,stUp,pk,hl_,day,shift,delivered,bestTally,rerolls}=d);crew=crew.filter(j=>POOL.some(p=>p.id===j.id));
+  ({runSeed,endless,money,crew,up,stUp,pk,hl_,day,shift,delivered,bestTally,rerolls}=d);
   tramId=d.tramId||'klassik';rush=RUSH.find(x=>x.id===d.rush)||RUSH[0];offers=d.offers.map(i=>POOL.find(p=>p.id===i)).filter(Boolean);packs=d.packs.map(i=>PACKS.find(p=>p.id===i)).filter(Boolean);
   packView=null;onb=[];score=0;setLight(shift,true);drawCrew();drawLoad();state='shiftChange';shiftChange();return true}
 function newRun(seed){clearSave();runSeed=seed||newSeed();endless=false;setLight(0,true);money=4;crew=[];up={wagon:TR().wag,turbo:0,bremse:0,tueren:0,nieder:0,lack:0};stUp=ST.map(()=>null);pk={tour:0,vip:0,pend:0,klasse:0,student:0,senior:0};hl_={single:1,pair:1,three:1,four:1,group:1,full:1};day=1;shift=0;delivered=0;bestTally=0;rush=RUSH[rng('rush:1')()*RUSH.length|0];discover('r:'+rush.id);startShift()}
