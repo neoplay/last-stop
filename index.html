@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Last Stop">
-<script>self.APP_VERSION='1.1.1'</script>
+<script>self.APP_VERSION='1.1.2'</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -95,7 +95,7 @@ button{font:inherit;cursor:pointer}
 .arcw.low .arct>b{color:#ff9a9a;animation:pulse 1s infinite}
 .asc{margin-top:4px;font-size:14px}.asc b{font-size:21px;color:var(--acc);margin-right:3px;display:inline-block}
 .arcw.flash svg{animation:aflash .6s ease}@keyframes aflash{30%{filter:drop-shadow(0 0 10px #ffd166) drop-shadow(0 0 18px #ffd166)}}
-.hf.kas{top:max(14px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));text-align:right;padding:0}
+.hf.kas{top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));text-align:right;padding:0}
 .hf.kas b{font-size:32px;line-height:1;color:#9ff0c0;display:block}.hf.kas small{font-size:12px;opacity:.85}
 .hf.tr{padding:0;background:none}
 .hf.bl{padding:0 0 4px 6px;max-width:none}
@@ -158,8 +158,8 @@ button{font:inherit;cursor:pointer}
 .spd div{height:100%;width:0;background:#5fd3c4}
 kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.12);color:var(--ink);border-radius:5px;padding:2px 7px;border-bottom:2px solid rgba(255,255,255,.2)}
 .tpad{display:none;position:absolute;align-items:flex-end;gap:12px;-webkit-user-select:none;user-select:none}
-.steer{left:max(18px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px)}
-.ped{right:max(18px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px)}
+.steer{left:max(14px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px)}
+.ped{right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px)}
 .tsw,.pedal{position:relative;border:0;padding:0;border-radius:50%;display:grid;place-items:center;color:#fff;touch-action:none;
   background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.22),rgba(255,255,255,.06) 70%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.4),0 8px 22px rgba(0,0,0,.35);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .12s,box-shadow .15s,background .15s}
@@ -245,10 +245,10 @@ kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.12);color:var(--
 .tally .tot{font-size:26px;color:var(--acc);margin-top:4px}
 .tally .tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:6px;max-width:420px}
 .tally .tags span{font-size:13px;background:rgba(255,255,255,.12);border-radius:6px;padding:1px 8px}
-@media (max-width:760px){.arcw{transform:translateX(-50%) scale(.72);transform-origin:50% 0}.hf.tl{top:100px;left:12px}.hf.kas{top:100px;right:12px}.tl{min-width:0;left:10px;right:10px;top:10px;padding:8px 12px}.tl .day{font-size:18px}.tl .goalrow{margin-top:4px}.tl .goalrow b{font-size:22px}
-  .tc{top:118px;left:auto;right:10px;transform:none;padding:4px 14px}.tc b{font-size:26px}
-  .tr{right:10px;bottom:10px}.hf.kas b{font-size:22px}#snd,#fsb{display:none}
-  .bc{display:none}.bl{display:none}.tally{top:calc(max(6px,env(safe-area-inset-top)) + 98px);left:50%;transform:translateX(-50%) scale(.8);transform-origin:50% 0;min-width:0;z-index:5}.tally.off{transform:translateX(-50%) translateY(-10px) scale(.8)}.tally .row{font-size:26px}.msg{bottom:150px}}
+@media (max-width:760px){.arcw{top:max(10px,calc(env(safe-area-inset-top) + 10px));transform:translateX(-50%) scale(.72);transform-origin:50% 0}.hf.tl{top:calc(max(10px,calc(env(safe-area-inset-top) + 10px)) + 94px);left:max(12px,env(safe-area-inset-left))}.hf.kas{top:calc(max(10px,calc(env(safe-area-inset-top) + 10px)) + 94px);right:max(12px,env(safe-area-inset-right))}.tl{min-width:0;right:max(12px,env(safe-area-inset-right));padding:8px 12px}.tl .day{font-size:18px}.tl .goalrow{margin-top:4px}.tl .goalrow b{font-size:22px}
+  .tc{top:calc(max(10px,calc(env(safe-area-inset-top) + 10px)) + 112px);left:auto;right:max(12px,env(safe-area-inset-right));transform:none;padding:4px 14px}.tc b{font-size:26px}
+  .tr{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}.hf.kas b{font-size:22px}#snd,#fsb{display:none}
+  .bc{display:none}.bl{display:none}.tally{top:calc(max(10px,calc(env(safe-area-inset-top) + 10px)) + 98px);left:50%;transform:translateX(-50%) scale(.8);transform-origin:50% 0;min-width:0;z-index:5}.tally.off{transform:translateX(-50%) translateY(-10px) scale(.8)}.tally .row{font-size:26px}.msg{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 136px)}}
 </style>
 <div class="hud" id="hud2">
   <div class="hf bl"><div class="crew" id="crew"></div></div>
