@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Last Stop">
-<script>self.APP_VERSION='1.0.11'</script>
+<script>self.APP_VERSION='1.0.12'</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -542,7 +542,7 @@ const ST=[
 
 /* ---------- Spielregeln: Schichten, Rushhour, Personal ---------- */
 const SHIFT=['Morgen','Mittag','Rushhour'],DUR=60;
-const target=(d,s)=>Math.round([500,720,2000][s]*Math.pow(1.75,d-1)/10)*10;
+const target=(d,s)=>Math.round([460,720,2000][s]*Math.pow(1.75,d-1)/10)*10;
 const RUSH=[
  {id:'nebel',n:'Nebel',d:'Dichter Nebel. Du siehst nur die Umgebung deiner Bahn, und die Weichen-Vorschau fehlt.'},
  {id:'match',n:'Matchtag',d:'Fans reisen nur in Gruppen. Einzelfahrten bringen keine Punkte.'},
@@ -552,18 +552,19 @@ const RUSH=[
  {id:'streik',n:'Personalmangel',d:'Eine zufällige Personalkarte ist heute ausser Dienst.'}];
 const POOL=[
  {id:'schaff',n:'Schaffnerin',p:5,ph:1,d:'+0,5 Bonus für jeden Fahrgast, der nach dem Halt an Bord bleibt',f:c=>{if(c.onb){c.mult+=.5*c.onb;return 1}}},
- {id:'abo',n:'Pendler-Abo',p:5,ph:1,d:'+35 Punkte pro Fahrgast, der am Bahnhof aussteigt',f:c=>{if(c.st===0){c.base+=35*c.n;return 1}}},
- {id:'tour',n:'Stadtführerin',p:5,ph:1,d:'+15 Punkte pro Fahrgast, der am Zoo oder Park aussteigt',f:c=>{if(c.st===2||c.st===5){c.base+=15*c.n;return 1}}},
- {id:'stamm',n:'Stammgast',p:7,ph:1,d:'Wächst bei jeder Ablieferung am Markt um +0,5 Bonus, höchstens bis +4 Bonus. Jetzt: +{v} Bonus',f:(c,j)=>{if(c.st===1)j.v=Math.min(4,j.v+.5);if(j.v){c.mult+=j.v;return 1}}},
+ {id:'abo',n:'Pendler-Abo',p:5,ph:1,d:'+40 Punkte pro Fahrgast, der am Bahnhof aussteigt',f:c=>{if(c.st===0){c.base+=40*c.n;return 1}}},
+ {id:'tour',n:'Stadtführerin',p:5,ph:1,d:'+20 Punkte pro Fahrgast, der am Zoo oder Park aussteigt',f:c=>{if(c.st===2||c.st===5){c.base+=20*c.n;return 1}}},
+ {id:'stamm',n:'Stammgast',p:7,ph:1,d:'Wächst bei jeder Ablieferung am Markt um +0,5 Bonus, höchstens bis +3 Bonus. Jetzt: +{v} Bonus',f:(c,j)=>{if(c.st===1)j.v=Math.min(3,j.v+.5);if(j.v){c.mult+=j.v;return 1}}},
  {id:'leer',n:'Leerfahrt',p:6,ph:1,d:'+15 Punkte pro Weiche, die du seit dem letzten Halt überfahren hast',f:c=>{if(c.junc){c.base+=15*c.junc;return 1}}},
  {id:'pend',n:'Pendler',p:5,ph:1,d:'+1 Bonus bei jedem Halt, in der Rushhour +4 Bonus',f:c=>{c.mult+=c.rush?4:1;return 1}},
- {id:'frueh',n:'Frühaufsteher',p:4,ph:1,d:'+3 Bonus in der Morgenschicht',f:c=>{if(c.shift===0){c.mult+=3;return 1}}},
+ {id:'kantine',n:'Kantinenwirtin',p:4,ph:1,d:'+2 Bonus in der Morgen- und Mittagsschicht',f:c=>{if(c.shift<2){c.mult+=2;return 1}}},
  {id:'kiosk',n:'Kiosk',p:4,ph:1,d:'+$1 für jeden Halt mit 3 oder mehr Ablieferungen',f:c=>{if(c.n>=3){money++;c.tags.push('+$1');return 1}}},
  {id:'brems',n:'Bremsmeister',p:6,ph:2,d:'Ein punktgenauer Halt gibt zusätzlich ×1,5 Bonus',f:c=>{if(c.prec){c.mult*=1.5;return 1}}},
- {id:'gross',n:'Grossfamilie',p:6,ph:2,d:'×2 Bonus, wenn 5 oder mehr auf einmal aussteigen',f:c=>{if(c.n>=5){c.mult*=2;return 1}}},
+ {id:'gross',n:'Grossfamilie',p:6,ph:2,d:'×3 Bonus, wenn 5 oder mehr auf einmal aussteigen',f:c=>{if(c.n>=5){c.mult*=3;return 1}}},
  {id:'eule',n:'Nachteule',p:6,ph:2,d:'×2 Bonus in den letzten 15 Sekunden einer Schicht',f:c=>{if(c.left<15){c.mult*=2;return 1}}},
- {id:'gew',n:'Gewerkschaft',p:8,r:1,ph:2,d:'×1,5 Bonus bei jedem Halt, aber die Bahn fährt 15 % langsamer',f:c=>{c.mult*=1.5;return 1}},
- {id:'ruhe',n:'Ruhe in Person',p:7,r:1,ph:2,d:'×2 Bonus in der Rushhour, aber dort fährt die Bahn 15 % langsamer',f:c=>{if(c.rush){c.mult*=2;return 1}}},
+ {id:'gew',n:'Gewerkschaft',p:8,r:1,ph:2,d:'×1,5 Bonus bei jedem Halt, aber die Bahn fährt 10 % langsamer',f:c=>{c.mult*=1.5;return 1}},
+ {id:'fdl',n:'Fahrdienstleiterin',p:8,r:1,ph:1,d:'+1 Bonus pro Stufe des Ausstiegs, bei jeder Abrechnung',f:c=>{c.mult+=c.lv;return 1}},
+ {id:'takt',n:'Taktgeber',p:7,r:1,d:'Die Kette startet jede Schicht bei Stufe 3 und steigt bis ×3 statt ×2,5'},
  {id:'steh',n:'Stehplätze',p:4,d:'+4 Plätze in der Rushhour'},
  {id:'dispo',n:'Dispo-Zentrale',p:5,d:'Leerhalte kosten keine Kettenstufe'}];
 const has=k=>crew.some(j=>j.id===k);
@@ -936,7 +937,7 @@ let spawnT,exT,dock=-1,visit=null,junc=0,pops=[],flakes=[],tally=null,offers=[],
 const isRush=()=>shift===2;
 const cap=()=>TR().cap+3*up.wagon+(has('steh')&&isRush()?4:0);
 const used=()=>onb.reduce((a,q)=>a+(q.big&&!up.nieder?2:1),0);
-const maxSp=()=>3.2*TR().sp*(up.turbo?1.2:1)*(has('gew')?.85:1)*(has('ruhe')&&isRush()?.85:1);
+const maxSp=()=>3.2*TR().sp*(up.turbo?1.2:1)*(has('gew')?.9:1);
 const posOn=(u,v,d)=>{const a=nodes[u],b=nodes[v],t=d/5;return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}};
 /* Kurven: an jedem Knoten verbindet ein Viertelkreis (Radius R) die Gleise */
 const R=.6,unit=(a,b)=>{const dx=nodes[b].x-nodes[a].x,dy=nodes[b].y-nodes[a].y,l=Math.hypot(dx,dy);return [dx/l,dy/l]};
@@ -957,14 +958,14 @@ function saveRun(){try{localStorage.setItem(SAVEK,JSON.stringify({v:1,tramId,run
 function clearSave(){try{localStorage.removeItem(SAVEK)}catch(e){}}
 function getSave(){try{const d=JSON.parse(localStorage.getItem(SAVEK)||'null');return d&&d.v===1?d:null}catch(e){return null}}
 function loadRun(){const d=getSave();if(!d)return false;
-  ({runSeed,endless,money,crew,up,stUp,pk,hl_,day,shift,delivered,bestTally,rerolls}=d);
+  ({runSeed,endless,money,crew,up,stUp,pk,hl_,day,shift,delivered,bestTally,rerolls}=d);crew=crew.filter(j=>POOL.some(p=>p.id===j.id));
   tramId=d.tramId||'klassik';rush=RUSH.find(x=>x.id===d.rush)||RUSH[0];offers=d.offers.map(i=>POOL.find(p=>p.id===i)).filter(Boolean);packs=d.packs.map(i=>PACKS.find(p=>p.id===i)).filter(Boolean);
   packView=null;onb=[];score=0;setLight(shift,true);drawCrew();drawLoad();state='shiftChange';shiftChange();return true}
 function newRun(seed){clearSave();runSeed=seed||newSeed();endless=false;setLight(0,true);money=4;crew=[];up={wagon:TR().wag,turbo:0,bremse:0,tueren:0,nieder:0,lack:0};stUp=ST.map(()=>null);pk={tour:0,vip:0,pend:0,klasse:0,student:0,senior:0};hl_={single:1,pair:1,three:1,four:1,group:1,full:1};day=1;shift=0;delivered=0;bestTally=0;rush=RUSH[rng('rush:1')()*RUSH.length|0];discover('r:'+rush.id);startShift()}
 function startShift(){clearSave();
   setLight(shift);endFx=false;ringArm=true;fresh.clear();offIdx=shift===2&&rush.id==='streik'&&crew.length?rng('streik:'+day)()*crew.length|0:-1;SR=rng('spawn:'+day+':'+shift);
   T={u:id['1,11'],v:id['6,11'],d:4.3,sp:0,prev:-1,nx:-1};trail=[];for(let d=0;d<=4.3;d+=.1)trail.push(posOn(T.u,T.v,d));
-  setTimeout(drawCrew,0);setTurn(0);onb=[];score=0;chain=0;started=false;slog=[];sst={breaks:0,lost:0,dispo:0};time=DUR;spawnT=.5;exT=0;dock=-1;visit=null;junc=0;pops=[];tally=null;$('tally').classList.add('off');
+  setTimeout(drawCrew,0);setTurn(0);onb=[];score=0;chain=has('takt')?3:0;started=false;slog=[];sst={breaks:0,lost:0,dispo:0};time=DUR;spawnT=.5;exT=0;dock=-1;visit=null;junc=0;pops=[];tally=null;$('tally').classList.add('off');
   ST.forEach(s=>s.wait=[]);for(let i=0;i<(isRush()?7:4);i++)spawn();
   state='play';$('over').hidden=true;drawLoad();
   const bn=$('banner');bn.className='banner on'+(isRush()?' rush':'');bn.innerHTML=`<b>Tag ${day} · ${isRush()?'Rushhour':SHIFT[shift]}</b><span>${isRush()?rush.n+' · ':''}Ziel ${target(day,shift)} Punkte${offIdx>=0?' · '+POOL.find(p=>p.id===crew[offIdx].id).n+' fehlt':''}</span>`;bannerT=2.2;
@@ -994,10 +995,10 @@ function stDist(i){let m=9;for(let k=0;k<nCars();k++){const c=behind(carS(k));m=
 function settle(v){
   if(tally&&!tally.done)finishTally(true);
   const n0=v.out.length,ns=v.out.filter(q=>q.k==='senior').length,n=n0+ns,full=n0>=Math.max(6,v.cap)&&onb.length===0,H=HANDS.find(h=>h.id===(full?'full':n>=5?'group':['single','single','pair','three','four'][n])),hvv=hv(H),fs=v.out.reduce((a,q)=>a+q.f,0);
-  const c={n,st:v.st,base:hvv.b,mult:hvv.m,prec:stDist(v.st)<.3,onb:onb.length,junc,shift,rush:isRush(),left:time,tags:[]};
+  const c={n,st:v.st,lv:hl_[H.id],base:hvv.b,mult:hvv.m,prec:stDist(v.st)<.3,onb:onb.length,junc,shift,rush:isRush(),left:time,tags:[]};
   const steps=[];const step=(lbl,ci=-1)=>{steps.push({lbl,b:c.base,m:c.mult,ci});if(lbl)c.tags.push(lbl)};
   step('',-1);c.base+=fs;step(`Fahrpreise +${fs}`);
-  chain++;if(stUp[v.st]==='umstieg')chain++;trailPulse=1;const cm=Math.min(2.5,1+.2*(chain-1));chain=Math.min(chain,8);
+  chain++;if(stUp[v.st]==='umstieg')chain++;trailPulse=1;const cm=Math.min(has('takt')?3:2.5,1+.2*(chain-1));chain=Math.min(chain,has('takt')?11:8);
   if(c.prec){c.mult+=1;step('Punktgenau +1')}
   const cnt=k=>v.out.filter(q=>q.k===k).length,nt=cnt('tour'),np=cnt('pend'),nv=cnt('vip'),nst=cnt('student');
   if(ns)step('Rentner zählt doppelt');if(nst){money+=nst;step(`Studentin +$${nst}`)}if(stUp[v.st]==='umstieg')step('Umsteigeknoten +1 Kette');
@@ -1158,7 +1159,7 @@ function hud(){
   const m=state!=='play'||dock>=0||!started?'':used()>=cap()?'Tram voll, erst abliefern':'';
   if(m!==lastMsg){$('msg').textContent=m;lastMsg=m}
   drawTally();drawBoard();if(tipCur&&!document.body.contains(tipCur))hideTip();
-  const ce=$('chain'),ct=chain?`<b>×${fmt(Math.min(2.5,1+.2*chain))}</b> nächste Ablieferung · Kettenstufe ${chain}`:'Kette: liefere bei jedem Halt ab';
+  const ce=$('chain'),ct=chain?`<b>×${fmt(Math.min(has('takt')?3:2.5,1+.2*chain))}</b> nächste Ablieferung · Kettenstufe ${chain}`:'Kette: liefere bei jedem Halt ab';
   if(ce.dataset.k!==ct){ce.innerHTML=ct;ce.dataset.k=ct;ce.classList.toggle('hot',chain>=3)}
 }
 
@@ -1170,7 +1171,8 @@ const HAT={grey:'<path d="M23 21c0-7 4-11 9-11s9 4 9 11c-2-4-5-5-9-5s-7 1-9 5z" 
  helm:'<path d="M21 20a11 11 0 0 1 22 0z" fill="#ff8c1a"/><rect x="19" y="18" width="26" height="3" rx="1.5" fill="#e07000"/>',
  hair:'<path d="M23 21c0-7 4-11 9-11s9 4 9 11c-2-4-5-5-9-5s-7 1-9 5z" fill="#3b2a1a"/>',
  ycap:'<path d="M22 19a10 9 0 0 1 20 0z" fill="#ffd60a"/><rect x="36" y="17" width="13" height="3" rx="1.5" fill="#e6b800"/>'};
-const ACC={book:'<rect x="40" y="40" width="16" height="13" rx="1.5" fill="#2a9d8f"/><rect x="42" y="42" width="12" height="9" fill="#fff"/><path d="M48 42v9" stroke="#2a9d8f" stroke-width="1.5"/>',
+const ACC={plate:'<ellipse cx="48" cy="47" rx="13" ry="5" fill="#fff" stroke="#c9ced8" stroke-width="1.5"/><ellipse cx="48" cy="44" rx="7" ry="3.5" fill="#f4a261"/><path d="M41 43q7-7 14 0" fill="#80b918"/>',
+ kelle:'<path d="M50 58V36" stroke="#333" stroke-width="3"/><circle cx="50" cy="28" r="10" fill="#fff" stroke="#2a9d8f" stroke-width="5"/>',book:'<rect x="40" y="40" width="16" height="13" rx="1.5" fill="#2a9d8f"/><rect x="42" y="42" width="12" height="9" fill="#fff"/><path d="M48 42v9" stroke="#2a9d8f" stroke-width="1.5"/>',
  cane:'<path d="M50 58V36a4 4 0 0 0-8 0" stroke="#6b4a32" stroke-width="3" fill="none" stroke-linecap="round"/>',ticket:'<g transform="rotate(-15 49 46)"><rect x="40" y="40" width="18" height="12" rx="2" fill="#ffd166" stroke="#b37d00"/></g>',
  flag:'<path d="M50 18v38" stroke="#333" stroke-width="2.5"/><path d="M50 18h12l-3 5 3 5H50z" fill="#e63946"/>',
  cup:'<rect x="44" y="42" width="11" height="12" rx="2" fill="#fff"/><path d="M55 45a3 3 0 0 1 0 6" stroke="#fff" stroke-width="2" fill="none"/><path d="M47 39q2-3 0-6M52 39q2-3 0-6" stroke="#fff" stroke-width="1.5" fill="none"/>',
@@ -1182,6 +1184,7 @@ const per=(h,a,c)=>`<circle cx="32" cy="23" r="9" fill="${SK}"/><path d="M15 60c
 const mini=(x,c,h)=>`<circle cx="${x}" cy="30" r="6" fill="${SK}"/><path d="M${x-10} 58c0-10 4-16 10-16s10 6 10 16z" fill="${c}"/><path d="M${x-6} 29a6 6 0 0 1 12 0c-2-3-4-3-6-3s-4 0-6 3z" fill="${h}"/>`;
 const TRAM='<rect x="12" y="14" width="40" height="40" rx="8" fill="#1d5fa8"/><rect x="12" y="14" width="40" height="12" rx="6" fill="#f1f4f8"/><rect x="17" y="28" width="30" height="12" rx="3" fill="#22384f"/><circle cx="20" cy="47" r="3" fill="#ffe08a"/><circle cx="44" cy="47" r="3" fill="#ffe08a"/><path d="M26 14l6-10 6 10" stroke="#222" stroke-width="2" fill="none"/><rect x="10" y="54" width="44" height="5" rx="2.5" fill="#333"/>';
 const OBJ={tram:TRAM,
+ metro:'<path d="M20 57L28 7h8l8 50z" fill="#8a5a2b"/><path d="M24 49h16" stroke="#3b2a1a" stroke-width="3"/><path d="M32 46L45 13" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/><circle cx="41" cy="23" r="4.5" fill="#ffd166"/><rect x="15" y="55" width="34" height="5" rx="2" fill="#3b2a1a"/>',
  fast:TRAM+'<path d="M1 24h8M0 34h9M1 44h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
  bolt:'<path d="M37 3L13 36h15l-5 25 28-37H35z" fill="#ffd166" stroke="#b37d00" stroke-width="2.5" stroke-linejoin="round"/>',
  disc:'<circle cx="32" cy="32" r="24" fill="#d5dae3" stroke="#6b7280" stroke-width="3"/><circle cx="32" cy="32" r="8" fill="#6b7280"/><circle cx="32" cy="17" r="3" fill="#6b7280"/><circle cx="47" cy="32" r="3" fill="#6b7280"/><circle cx="32" cy="47" r="3" fill="#6b7280"/><circle cx="17" cy="32" r="3" fill="#6b7280"/><path d="M44 8a26 26 0 0 1 12 14l-9 4a16 16 0 0 0-8-9z" fill="#e63946"/>',
@@ -1201,8 +1204,8 @@ const OBJ={tram:TRAM,
  clock:'<circle cx="32" cy="32" r="24" fill="#fff" stroke="#1d2b4f" stroke-width="4"/><path d="M32 16v16l10 6" stroke="#e63946" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="32" cy="32" r="3" fill="#1d2b4f"/>',
  ticket:'<rect x="8" y="16" width="48" height="32" rx="4" fill="#fff"/><path d="M8 20a4 4 0 0 1 4-4h40a4 4 0 0 1 4 4v6H8z" fill="#e63946"/><path d="M14 34h22M14 41h15" stroke="#9aa3b2" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="39" r="5" fill="#ffd166"/>'};
 const ART={'p:schaff':per('cap','ticket','#1d5fa8'),'p:abo':OBJ.ticket,'p:tour':per('bun','flag','#2a9d8f'),'p:stamm':per('hair','cup','#c8553d'),'p:leer':OBJ.fast,
- 'p:pend':per('hair','case','#33415c'),'p:frueh':OBJ.sun,'p:kiosk':OBJ.kiosk,'p:brems':per('cap','','#6b7280')+'<circle cx="49" cy="47" r="10" fill="#d5dae3" stroke="#6b7280" stroke-width="2.5"/><circle cx="49" cy="47" r="3" fill="#6b7280"/>',
- 'p:gross':OBJ.kids,'p:eule':OBJ.moon,'p:gew':per('helm','sign','#ff8c1a'),'p:ruhe':per('bun','cup','#9b5de5'),'p:steh':OBJ.strap,'p:dispo':per('hair','headset','#3a86ff'),
+ 'p:pend':per('hair','case','#33415c'),'p:kantine':per('bun','plate','#e07a5f'),'p:kiosk':OBJ.kiosk,'p:brems':per('cap','','#6b7280')+'<circle cx="49" cy="47" r="10" fill="#d5dae3" stroke="#6b7280" stroke-width="2.5"/><circle cx="49" cy="47" r="3" fill="#6b7280"/>',
+ 'p:gross':OBJ.kids,'p:eule':OBJ.moon,'p:gew':per('helm','sign','#ff8c1a'),'p:fdl':per('cap','kelle','#1d2b4f'),'p:takt':OBJ.metro,'p:steh':OBJ.strap,'p:dispo':per('hair','headset','#3a86ff'),
  'v:wagon':OBJ.tram,'v:turbo':OBJ.bolt,'v:bremse':OBJ.disc,'v:tueren':OBJ.doors,'v:nieder':OBJ.ramp,'v:lack':OBJ.paint,
  's:kiosk':OBJ.kiosk,'s:pracht':OBJ.pillars,'s:express':OBJ.bolt,'s:halle':OBJ.shelter,
  'r:nebel':'<g fill="#eef3f8"><circle cx="22" cy="30" r="12"/><circle cx="36" cy="24" r="15"/><circle cx="48" cy="34" r="10"/><rect x="12" y="32" width="44" height="12" rx="6"/></g><path d="M8 50h48M14 57h36" stroke="#eef3f8" stroke-width="4" stroke-linecap="round"/>','r:match':OBJ.ball,'r:eis':OBJ.snow,'r:xmas':OBJ.gift,
@@ -1347,10 +1350,10 @@ $('over').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if
   const kr=$('kasse')?.getBoundingClientRect();if(a==='buy'||a==='sell'||a==='reroll'){const k=$('kasse');k.classList.remove('bump');void k.offsetWidth;k.classList.add('bump')}
   if(fx&&fx.t==='buy'){const tg=document.querySelectorAll('.team .cw')[crew.length-1];coinsRect(kr,fx.r,fx.n);if(tg)flyCard(fx.html,fx.r,tg)}
   if(fx&&fx.t==='sell'){flyCard(fx.html,fx.r,null,kr);setTimeout(()=>coinsRect(fx.r,kr,fx.n),150)}});
-const SYN={schaff:['bord','plus'],abo:['bahnhof','basis'],tour:['ziel','basis'],stamm:['markt','plus'],leer:['weiche','basis'],pend:['rush','plus'],frueh:['morgen','plus'],kiosk:['gruppe','geld'],
- brems:['punkt','mal'],gross:['gruppe','mal'],eule:['spaet','mal'],gew:['mal'],ruhe:['rush','mal'],steh:['rush','gruppe','bord'],dispo:['kette']};
+const SYN={schaff:['bord','plus'],abo:['bahnhof','basis'],tour:['ziel','basis'],stamm:['markt','plus'],leer:['weiche','basis'],pend:['rush','plus'],kantine:['morgen','mittag','plus'],kiosk:['gruppe','geld'],
+ brems:['punkt','mal'],gross:['gruppe','mal'],eule:['spaet','mal'],gew:['mal'],fdl:['gruppe','plus'],takt:['kette','mal'],steh:['rush','gruppe','bord'],dispo:['kette']};
 function synWhy(a,b){const A=SYN[a]||[],B=SYN[b]||[],sh=A.filter(t=>B.includes(t)&&!['plus','mal','basis'].includes(t));
-  if(sh.length)return ({bord:'mehr an Bord',gruppe:'grosse Gruppen',rush:'Rushhour',kette:'Kette',markt:'Markt',bahnhof:'Bahnhof',ziel:'Ziele',weiche:'Weichen',punkt:'punktgenau',morgen:'Morgen',spaet:'Schichtende',geld:'Geld'})[sh[0]];
+  if(sh.length)return ({mittag:'Mittag',bord:'mehr an Bord',gruppe:'grosse Gruppen',rush:'Rushhour',kette:'Kette',markt:'Markt',bahnhof:'Bahnhof',ziel:'Ziele',weiche:'Weichen',punkt:'punktgenau',morgen:'Morgen',spaet:'Schichtende',geld:'Geld'})[sh[0]];
   if((A.includes('plus')||A.includes('basis'))&&B.includes('mal')||(B.includes('plus')||B.includes('basis'))&&A.includes('mal'))return '× vervielfacht +';return ''}
 /* ---------- Tooltips ---------- */
 const tipEl=document.createElement('div');tipEl.id='tip';tipEl.className='tip';tipEl.setAttribute('role','tooltip');document.body.appendChild(tipEl);let tipCur=null;
