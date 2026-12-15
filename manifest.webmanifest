@@ -2,7 +2,7 @@
   "name": "Last Stop",
   "short_name": "Last Stop",
   "description": "Ein isometrisches Roguelike: Fahre deine Tram durch die Stadt, sammle Fahrgäste zu Gruppen und überstehe jede Rushhour.",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "lang": "de-CH",
   "start_url": "./",
   "scope": "./",
