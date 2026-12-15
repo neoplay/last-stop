@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Last Stop">
-<script>self.APP_VERSION='1.3.0'</script>
+<script>self.APP_VERSION='1.3.1'</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -872,7 +872,7 @@ ST.forEach((s,i)=>objs.push({k:s.px+s.py-.3,draw:()=>station(s,i)}));
 /* ---------- Projektion & Zeichnen ---------- */
 let litTh=.35,W=0,H=0,S=1,ox=0,oy=0,hw=32,hh=16,zh=26,night=false,dim=1,dark=false;
 function resize(){const r=stage.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;const cw=Math.round(W*d),ch=Math.round(H*d);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}ctx.setTransform(d,0,0,d,0,0);
-  const tb=$('topbar').getBoundingClientRect(),db=$('dbar').getBoundingClientRect(),top=Math.min(H*.3,Math.max(40,tb.bottom-r.top+10)),bot=Math.min(H*.35,Math.max(24,r.bottom-db.top+8));S=Math.min(W/740,(H-top-bot)/520);hw=32*S;hh=16*S;zh=26*S;ox=W/2;oy=top+(H-top-bot-510*S)/2+92*S}
+  const tb=$('topbar').getBoundingClientRect(),db=$('dbar').getBoundingClientRect(),top0=Math.min(H*.3,Math.max(40,tb.bottom-r.top+10)),bot=Math.min(H*.35,Math.max(24,r.bottom-db.top+8)),S0=Math.min(W/740,(H-top0-bot)/520),top=Math.max(0,top0-48*S0)/* oben darf die Welt etwa 1,5 Kacheln unter die Leiste ragen */;S=Math.min(W/740,(H-top-bot)/520);hw=32*S;hh=16*S;zh=26*S;ox=W/2;oy=top+(H-top-bot-510*S)/2+92*S}
 const ro=new ResizeObserver(resize);ro.observe($('game'));ro.observe($('topbar'));ro.observe($('dbar'));
 const P=(x,y,z=0)=>[ox+(x-y)*hw,oy+(x+y)*hh-z*zh];
 /* Kräftigere Weltfarben: Sättigung ×1,3, Kontrast ×1,05 (Literale im Zeichencode sind schon umgerechnet, vv() für Farben aus Daten) */
