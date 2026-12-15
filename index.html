@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Last Stop">
-<script>self.APP_VERSION='1.3.12'</script>
+<script>self.APP_VERSION='1.3.13'</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -31,7 +31,7 @@ button{font:inherit;cursor:pointer}
 .disp{font-family:'Lilita One',Rubik,sans-serif;font-weight:400;letter-spacing:.01em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#1b2f55,#0c1830 70%);transition:opacity .45s,transform .45s;cursor:pointer}
-#splash .ver{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:#8fa3c4;opacity:0;transition:opacity .4s}#splash.go .ver{opacity:1}
+#splash .ver{position:absolute;left:0;right:0;bottom:calc(24px + var(--sab));text-align:center;font-size:13px;color:#8fa3c4;opacity:0;transition:opacity .4s}#splash.go .ver{opacity:1}
 #splash.out{opacity:0;transform:scale(1.06);pointer-events:none}
 #splash .sw{display:flex;flex-direction:column;align-items:center}
 #splash .logo{transform:rotate(-3deg);transform-origin:center;text-align:center;font-size:clamp(84px,24vw,150px)}
@@ -53,10 +53,9 @@ button{font:inherit;cursor:pointer}
 <div id="splash"><div class="sw"><h1 class="logo disp"><i style="--i:0">L</i><i style="--i:1">a</i><i style="--i:2">s</i><i style="--i:3">t</i><span><i style="--i:4">S</i><i style="--i:5">t</i><i style="--i:6">o</i><i style="--i:7">p</i></span></h1><div class="rail"><svg class="tr" viewBox="0 0 72 48"><path d="M36 11L30 3H44" stroke="#aab6c8" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="2" y="11" width="68" height="4" fill="#eef2f7"/><rect x="2" y="14" width="68" height="30" fill="#1d5fa8"/><rect x="2" y="14" width="68" height="11" fill="#f1f4f8"/><rect x="7" y="21" width="17" height="10" fill="#22384f"/><rect x="28" y="21" width="17" height="10" fill="#22384f"/><rect x="49" y="21" width="17" height="10" fill="#22384f"/><rect x="9" y="44" width="14" height="4" rx="1.5" fill="#2b2f36"/><rect x="49" y="44" width="14" height="4" rx="1.5" fill="#2b2f36"/></svg></div></div></div>
 <style>
 #game{position:fixed;inset:0;overflow:hidden}
-/* iOS-PWA mit durchsichtiger Statusleiste: das Fenster ist um die Statusleiste zu kurz, 100vh ist die volle Bildschirmhöhe */
-html.pwa #game,html.pwa .over,html.pwa #splash,html.pwa .wflash{bottom:auto;height:100vh}
-/* bekannter iOS-Fix: Dokument um die Statusleiste höher machen, dann wird das Fenster bis zum unteren Rand gezeichnet */
-html.pwa{min-height:calc(100% + env(safe-area-inset-top))}
+/* Installierte iOS-App mit durchsichtiger Statusleiste: iOS macht das Fenster um die Statusleiste zu kurz,
+   unten bliebe ein leerer Streifen. Ist das Dokument um diese Höhe grösser, zeichnet iOS bis zum Rand. */
+html.pwa{min-height:calc(100% + var(--sat))}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tilt{position:absolute;inset:0;pointer-events:none;backdrop-filter:blur(2.6px);-webkit-backdrop-filter:blur(2.6px);-webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 24%,transparent 74%,#000 100%);mask-image:linear-gradient(to bottom,#000 0%,transparent 24%,transparent 74%,#000 100%)}
 .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(0,0,0,.35))}
@@ -125,7 +124,12 @@ kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.12);color:var(--
 /* ============ HUD v2: ein System für Desktop, Tablet und Handy ============
    oben: Statusleiste (Schicht · Punkte · Kette · Zeit · Kasse) + Abrechnung klappt darunter auf
    unten: Dock (Ladung + Personal), darüber das Haltestellen-Menü; Touch-Steuerung in den Ecken */
-:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sabk:0px;--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+  /* --topx: Zusatzabstand der Leiste unter einer Statusleiste (min() ergibt 0, wenn keine da ist)
+     --sab-use: wie viel vom unteren Systemrand Dock und Steuerung einrechnen. Auf iOS-PWAs sitzen unten
+     verankerte Elemente wegen eines iOS-Fehlers ohnehin um die Statusleiste höher; die Werte sind darauf
+     abgestimmt. Behebt Apple den Fehler, rücken sie näher an den Home-Balken und müssen erhöht werden. */
+  --topx:min(var(--sat),16px);--sab-use:0px;--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
   --gap:14px;--hg:rgba(18,30,56,.26);--hr:rgba(255,255,255,.24);--side:0px;--padH:0px}
 .hud{transition:opacity .3s;--soft:#c3d1e6}.hud.hide{opacity:0;pointer-events:none}
 .glass{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 45%,rgba(255,255,255,.07)),var(--hg);border:1px solid var(--hr);border-radius:16px;
@@ -136,7 +140,7 @@ kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.12);color:var(--
 @keyframes hit{30%{transform:translateY(-10px) scale(1.15)}}
 
 /* ---- Statusleiste ---- */
-.topbar{position:absolute;top:calc(var(--sat) + min(var(--sat),16px) + 10px);left:calc(var(--sal) + var(--gap));right:calc(var(--sar) + var(--gap));
+.topbar{position:absolute;top:calc(var(--sat) + var(--topx) + 10px);left:calc(var(--sal) + var(--gap));right:calc(var(--sar) + var(--gap));
   display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:10px;pointer-events:none;z-index:4}
 .topbar>*{pointer-events:auto}
 .tcol{grid-column:2;position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
@@ -195,7 +199,7 @@ kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.12);color:var(--
 @keyframes shine{to{background-position:200% 0}}
 
 /* ---- Dock unten: Haltestellen-Menü über der Leiste mit Ladung und Personal ---- */
-.dock{position:absolute;left:50%;bottom:calc(var(--sabk) + var(--gap));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;
+.dock{position:absolute;left:50%;bottom:calc(var(--sab-use) + var(--gap));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;
   width:max-content;max-width:min(880px,calc(100vw - 2*var(--gap) - 2*var(--side)));z-index:3}
 .dbar{display:flex;align-items:center;gap:14px;padding:8px 14px;min-height:56px;max-width:100%}
 .dload{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -278,8 +282,8 @@ kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.12);color:var(--
 .pedal.drive.on{box-shadow:0 0 0 4px rgba(111,227,211,.3),0 0 34px rgba(111,227,211,.7),inset 0 0 0 1.5px rgba(255,255,255,.4)}
 .pedal.brk.on{box-shadow:0 0 0 4px rgba(255,156,134,.3),0 0 30px rgba(255,120,100,.7),inset 0 0 0 1.5px rgba(255,255,255,.4)}
 .tpad{display:none;position:absolute;align-items:flex-end;gap:12px;-webkit-user-select:none;user-select:none;z-index:3}
-.steer{left:calc(var(--sal) + var(--gap));bottom:calc(var(--sabk) + var(--gap))}
-.ped{right:calc(var(--sar) + var(--gap));bottom:calc(var(--sabk) + var(--gap))}
+.steer{left:calc(var(--sal) + var(--gap));bottom:calc(var(--sab-use) + var(--gap))}
+.ped{right:calc(var(--sar) + var(--gap));bottom:calc(var(--sab-use) + var(--gap))}
 @media (pointer:coarse){
   .tpad{display:flex}
   /* Querformat: Dock sitzt zwischen den Steuerungen */
@@ -289,18 +293,15 @@ kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.12);color:var(--
 @media (pointer:coarse) and (orientation:portrait){
   /* Hochformat: Dock spannt sich über die volle Breite, direkt über den Steuerungen */
   :root{--side:0px;--padH:96px}
-  .dock{left:calc(var(--sal) + 12px);right:calc(var(--sar) + 12px);transform:none;width:auto;max-width:none;bottom:calc(var(--sabk) + var(--gap) + var(--padH) + 12px);align-items:stretch}
+  .dock{left:calc(var(--sal) + 12px);right:calc(var(--sar) + 12px);transform:none;width:auto;max-width:none;bottom:calc(var(--sab-use) + var(--gap) + var(--padH) + 12px);align-items:stretch}
   .dock .msg{align-self:center}
   .dbar{justify-content:space-between}
 }
 
 /* ---- Schmale Bildschirme (Handy hochkant) ---- */
 @media (max-width:640px){
-  :root{--gap:10px;--sabk:calc(var(--sab)*.5)}
-  .topbar{grid-template-columns:minmax(0,1fr) auto;gap:8px;top:calc(var(--sat) + min(var(--sat),14px) + 8px)}
-  /* iOS-PWA verankert 'bottom' an der verkürzten Fensterhöhe; darum von oben her positionieren */
-  .steer,.ped{bottom:auto;top:calc(100% - var(--sabk) - var(--gap));transform:translateY(-100%)}
-  .dock{bottom:auto;top:calc(100% - var(--sabk) - var(--gap) - var(--padH) - 12px);transform:translateY(-100%)}
+  :root{--gap:10px;--topx:min(var(--sat),8px)}
+  .topbar{grid-template-columns:minmax(0,1fr) auto;gap:8px;top:calc(var(--sat) + var(--topx) + 8px)}
   .tcol{grid-column:1;align-items:stretch}
   .tbtns{grid-column:2}
   #fsb{display:none}
@@ -347,8 +348,8 @@ kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.12);color:var(--
 
 /* ---- Niedrige Bildschirme (Handy quer) ---- */
 @media (max-height:500px){
-  :root{--gap:10px;--side:196px;--sabk:calc(var(--sab)*.5)}
-  .topbar{top:calc(var(--sat) + min(var(--sat),8px) + 6px)}
+  :root{--gap:10px;--side:196px;--sab-use:calc(var(--sab)*.5)}
+  .topbar{top:calc(var(--sat) + 6px)}
   .tbar{height:44px}
   .seg{padding:0 10px}
   .seg>b,.seg .sl>b{font-size:19px}
@@ -421,7 +422,7 @@ kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.12);color:var(--
 </div>
 
 <style>
-.over{position:fixed;inset:0;z-index:10;overflow:auto;padding:max(20px,env(safe-area-inset-top)) 20px 20px;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
+.over{position:fixed;inset:0;z-index:10;overflow:auto;padding:max(20px,var(--sat)) 20px 20px;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
 .seedt b,input{user-select:text;-webkit-user-select:text}
 button,canvas,.tpad,.gc,.bp,.cw{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .over[hidden]{display:none}
@@ -438,7 +439,7 @@ button,canvas,.tpad,.gc,.bp,.cw{-webkit-touch-callout:none;-webkit-tap-highlight
 .rpro,.rcon{margin:6px 0;font-size:15px}.rpro small,.rcon small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;opacity:.7}.rpro{color:#7ee0a3}.rcon{color:#ff8a8a}
 .rstage.locked .rinfo h3{color:var(--soft)}
 .depot .go[disabled]{opacity:.35;cursor:not-allowed}
-.depot .row2{position:sticky;bottom:max(10px,env(safe-area-inset-bottom));z-index:5}
+.depot .row2{position:sticky;bottom:max(10px,var(--sab));z-index:5}
 @media (max-height:760px){.depot{gap:10px}.rhead h2{font-size:40px}.rhead p{font-size:14px}.rstage{min-height:0;padding:14px}.rstage canvas{height:180px}.rinfo h3{font-size:30px}.rtagl{margin-bottom:8px}.rbars{gap:5px;margin-bottom:8px}.rpro,.rcon{margin:3px 0;font-size:14px}}
 @media (max-height:760px) and (max-width:700px){.rstage canvas{height:120px}}
 @media (max-height:480px){.rhead h2{font-size:30px}.rhead p{display:none}.rstage{padding:10px 14px}.rstage canvas{height:150px}.rinfo h3{font-size:24px}.rtagl{font-size:13px;margin:2px 0 6px}.rbar{font-size:12px}.rpro small,.rcon small{display:none}.rdots{display:none}}
