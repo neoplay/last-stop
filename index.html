@@ -3,7 +3,7 @@
 <head>
 <script>if(navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches)document.documentElement.classList.add('pwa')</script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Last Stop</title>
 <meta name="description" content="Last Stop: ein isometrisches Roguelike, in dem du eine Strassenbahn durch eine Miniaturstadt fährst, Fahrgäste zu Gruppen sammelst und jede Rushhour überstehen musst.">
 <meta name="theme-color" content="#0c1830">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Last Stop">
-<script>self.APP_VERSION='1.3.13'</script>
+<script>self.APP_VERSION='1.3.14'</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -26,7 +26,7 @@
    LAYOUT: Vollbild-Canvas; HUD in den vier Ecken; Menüs als Vollbild-Ebenen */
 :root{color-scheme:dark;--glass:rgba(16,28,52,.46);--line:rgba(255,255,255,.16);--rim:rgba(255,255,255,.28);--ink:#eef3fa;--soft:#9fb3cf;--acc:#ffd442;--mult:#ff506e;--base:#20aeff;--go:#2a9d8f}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#07101f;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;background:#07101f;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 button{font:inherit;cursor:pointer}
 .disp{font-family:'Lilita One',Rubik,sans-serif;font-weight:400;letter-spacing:.01em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -1872,6 +1872,9 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{const k=keys[e.key];if(k==='g')drive=false;if(k==='b')brk=false});
 document.addEventListener('selectstart',e=>{if(!e.target.closest?.('input,.seedt b')&&!(e.target.parentElement?.closest?.('.seedt b')))e.preventDefault()});
 addEventListener('contextmenu',e=>{if(e.target.closest?.('button,canvas,.tpad'))e.preventDefault()});
+/* Kein Zoomen mit zwei Fingern: iOS ignoriert user-scalable=no, darum die Gesten abfangen (Doppeltipp-Zoom verhindert touch-action) */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 [['tl',-1],['ts',0],['tr',1]].forEach(([b,v])=>$(b).addEventListener('pointerdown',e=>{e.preventDefault();setTurn(v)}));
 function hold(el,on){const set=v=>{on(v);el.classList.toggle('on',v)};
   el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture?.(e.pointerId)}catch(_){}set(true)});
