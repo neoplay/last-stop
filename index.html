@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Last Stop">
-<script>self.APP_VERSION='1.3.5'</script>
+<script>self.APP_VERSION='1.3.6'</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -55,6 +55,8 @@ button{font:inherit;cursor:pointer}
 #game{position:fixed;inset:0;overflow:hidden}
 /* iOS-PWA mit durchsichtiger Statusleiste: das Fenster ist um die Statusleiste zu kurz, 100vh ist die volle Bildschirmhöhe */
 html.pwa #game,html.pwa .over,html.pwa #splash,html.pwa .wflash{bottom:auto;height:100vh}
+/* overflow:hidden auf html/body beschneidet in der iOS-PWA alles auf die verkürzte Fensterhöhe; fixe Ebenen scrollen ohnehin nicht */
+html.pwa,html.pwa body{overflow:visible;overscroll-behavior:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tilt{position:absolute;inset:0;pointer-events:none;backdrop-filter:blur(2.6px);-webkit-backdrop-filter:blur(2.6px);-webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 24%,transparent 74%,#000 100%);mask-image:linear-gradient(to bottom,#000 0%,transparent 24%,transparent 74%,#000 100%)}
 .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(0,0,0,.35))}
