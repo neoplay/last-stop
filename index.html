@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Last Stop">
-<script>self.APP_VERSION='1.3.10'</script>
+<script>self.APP_VERSION='1.3.11'</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -71,6 +71,7 @@ html.pwa{min-height:calc(100% + env(safe-area-inset-top))}
 <div id="game">
   <canvas id="cv" tabindex="-1"></canvas>
   <div class="tilt"></div>
+  <div id="vprobe" style="position:absolute;left:0;bottom:10px;width:1px;height:1px;visibility:hidden;pointer-events:none"></div>
   <div class="vig"></div>
   <div class="hud" id="hud">
     <div class="topbar" id="topbar">
@@ -296,8 +297,10 @@ kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.12);color:var(--
 
 /* ---- Schmale Bildschirme (Handy hochkant) ---- */
 @media (max-width:640px){
-  :root{--gap:10px}
-  .topbar{grid-template-columns:minmax(0,1fr) auto;gap:8px;top:calc(var(--sat) + min(var(--sat),8px) + 8px)}
+  :root{--gap:10px;--sabk:calc(var(--sab)*.5)}
+  .topbar{grid-template-columns:minmax(0,1fr) auto;gap:8px;top:calc(var(--sat) + min(var(--sat),14px) + 8px)}
+  .steer,.ped{bottom:calc(var(--sabk) + var(--gap) - var(--vfix,0px))}
+  .dock{bottom:calc(var(--sabk) + var(--gap) + var(--padH) + 12px - var(--vfix,0px))}
   .tcol{grid-column:1;align-items:stretch}
   .tbtns{grid-column:2}
   #fsb{display:none}
@@ -876,7 +879,9 @@ ST.forEach((s,i)=>objs.push({k:s.px+s.py-.3,draw:()=>station(s,i)}));
 
 /* ---------- Projektion & Zeichnen ---------- */
 let litTh=.35,W=0,H=0,S=1,ox=0,oy=0,hw=32,hh=16,zh=26,night=false,dim=1,dark=false;
-function resize(){const r=stage.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;const cw=Math.round(W*d),ch=Math.round(H*d);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}ctx.setTransform(d,0,0,d,0,0);
+/* iOS-PWA: unten verankerte Elemente landen um die Statusleiste zu hoch; die Abweichung wird gemessen und ausgeglichen */
+function vfix(){const g=stage.getBoundingClientRect(),p=document.getElementById('vprobe');if(!p)return;const d=Math.round(g.bottom-p.getBoundingClientRect().bottom-10);document.documentElement.style.setProperty('--vfix',(d>0&&d<120?d:0)+'px')}
+function resize(){vfix();const r=stage.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;const cw=Math.round(W*d),ch=Math.round(H*d);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}ctx.setTransform(d,0,0,d,0,0);
   const tb=$('topbar').getBoundingClientRect(),db=$('dbar').getBoundingClientRect(),top0=Math.min(H*.3,Math.max(40,tb.bottom-r.top+10)),bot=Math.min(H*.35,Math.max(24,r.bottom-db.top+8)),S0=Math.min(W/740,(H-top0-bot)/520),top=Math.max(0,top0-48*S0)/* oben darf die Welt etwa 1,5 Kacheln unter die Leiste ragen */;S=Math.min(W/740,(H-top-bot)/520);hw=32*S;hh=16*S;zh=26*S;ox=W/2;oy=top+(H-top-bot-510*S)/2+92*S}
 const ro=new ResizeObserver(resize);ro.observe($('game'));ro.observe($('topbar'));ro.observe($('dbar'));
 const P=(x,y,z=0)=>[ox+(x-y)*hw,oy+(x+y)*hh-z*zh];
@@ -1723,7 +1728,7 @@ function optsScreen(tab){if(tab)optTab=tab;inOpts=true;if(state==='menu')inColl=
   show('dim',`<div class="p panel coll guide optp"><div class="dh dx"><div><h2 class="disp">Optionen</h2></div><button class="xb" data-act="optclose" aria-label="Schliessen"><svg viewBox="0 0 24 24"><path d="M5.5 5l13 13.5M18.5 5.5L5 18.5"/></svg></button></div>
    <div class="ctabs">${[['ton','Ton'],['dar','Darstellung'],['hilf','Spielhilfen']].map(([k,l])=>`<button class="${optTab===k?'on':''}" data-act="otab:${k}">${l}</button>`).join('')}</div>
    ${optTab==='ton'?`${sl('mus','Musik')}${sl('sfx','Effekte')}`:optTab==='dar'?`${tg('lowfx','Effekte reduzieren','Kein Bildschirmwackeln, kein Blitz, kein Konfetti')}${tg('snow','Schneefall')}${tg('tilt','Tiefenunschärfe','Leichte Unschärfe oben und unten')}${document.fullscreenEnabled?`<div class="orow"><span>Vollbild</span><button class="rr" data-act="fs">${document.fullscreenElement?'Beenden':'Einschalten'}</button></div>`:''}`:`${tg('lane','Fahrspur anzeigen','Gelbe Linie zur nächsten Weiche')}${tg('tips','Tooltips',TOUCH?'Infos beim Antippen der Personalkarten im Dock':'Infos, wenn du mit der Maus auf Karten, Fahrgäste und Anzeigen zeigst')}`}
-   ${self.APP_VERSION?`<p class="earn" style="margin-top:18px">Version ${self.APP_VERSION}</p><p class="earn" style="font-size:12px;opacity:.75">${(()=>{const R=q=>{const e=document.querySelector(q);if(!e)return'–';const b=e.getBoundingClientRect();return Math.round(b.top)+'/'+Math.round(b.bottom)};const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;height:100vh;width:1px;visibility:hidden';document.body.appendChild(pr);const vh=Math.round(pr.getBoundingClientRect().height);pr.remove();const cs=getComputedStyle(document.documentElement);return `inner ${innerHeight} · vh ${vh} · html ${Math.round(document.documentElement.getBoundingClientRect().height)} · sy ${Math.round(scrollY)} · game ${R('#game')} · ped ${R('.ped')} · dock ${R('.dock')} · gap ${cs.getPropertyValue('--gap').trim()} · sabk ${cs.getPropertyValue('--sabk').trim()} · v${self.APP_VERSION}`})()}</p>`:''}</div>`)}
+   ${self.APP_VERSION?`<p class="earn" style="margin-top:18px">Version ${self.APP_VERSION}</p>`:''}</div>`)}
 function optsClose(){inOpts=false;if(state==='pause')pauseScreen();else intro()}
 $('over').addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.opt;if(!k)return;opts[k]=+e.target.value/100;e.target.nextElementSibling.textContent=Math.round(opts[k]*100)+' %';saveOpts();if(k==='sfx')beep(660,.08,'triangle',.05)});
 function howtoScreen(){inColl=true;
