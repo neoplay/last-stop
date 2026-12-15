@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Last Stop">
-<script>self.APP_VERSION='1.2.0'</script>
+<script>self.APP_VERSION='1.2.1'</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -1324,9 +1324,7 @@ const unloading=()=>dock>=0&&visit&&(onb.some(q=>q.d===dock)||(visit.out.length>
 const seat=q=>q.big&&!up.nieder?2:1;
 function board(i){if(dock<0||state!=='play'||!visit)return;const s=ST[dock],q=visit.slots[i],w=q?s.wait.indexOf(q):-1;if(w<0||used()+seat(q)>cap())return;
   s.wait.splice(w,1);onb.push(q);visit.boarded++;beep(330+onb.length*40,.06,'sine',.06);drawLoad();boardKey=''}
-/* Alle einsteigen: zuerst wer zum selben Ziel will wie jemand an Bord, dann Spezialfahrgäste, dann der Rest */
-function boardAll(){if(dock<0||!visit)return;const mine=new Set(onb.map(q=>q.d)),rank=q=>mine.has(q.d)?0:q.k?1:2;
-  visit.slots.map((q,i)=>({q,i})).sort((a,b)=>rank(a.q)-rank(b.q)||a.i-b.i).forEach(x=>board(x.i))}
+function boardAll(){if(dock<0||!visit)return;visit.slots.forEach((q,i)=>board(i))}
 let boardKey='',vidC=0;
 function drawBoard(){const el=$('board');if(state!=='play'||dock<0||!visit){if(!el.hidden)el.hidden=true;return}
   const s=ST[dock],free=cap()-used(),mine=new Set(onb.map(q=>q.d));
