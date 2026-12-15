@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Last Stop">
-<script>self.APP_VERSION='1.3.11'</script>
+<script>self.APP_VERSION='1.3.12'</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -71,7 +71,6 @@ html.pwa{min-height:calc(100% + env(safe-area-inset-top))}
 <div id="game">
   <canvas id="cv" tabindex="-1"></canvas>
   <div class="tilt"></div>
-  <div id="vprobe" style="position:absolute;left:0;bottom:10px;width:1px;height:1px;visibility:hidden;pointer-events:none"></div>
   <div class="vig"></div>
   <div class="hud" id="hud">
     <div class="topbar" id="topbar">
@@ -299,8 +298,9 @@ kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.12);color:var(--
 @media (max-width:640px){
   :root{--gap:10px;--sabk:calc(var(--sab)*.5)}
   .topbar{grid-template-columns:minmax(0,1fr) auto;gap:8px;top:calc(var(--sat) + min(var(--sat),14px) + 8px)}
-  .steer,.ped{bottom:calc(var(--sabk) + var(--gap) - var(--vfix,0px))}
-  .dock{bottom:calc(var(--sabk) + var(--gap) + var(--padH) + 12px - var(--vfix,0px))}
+  /* iOS-PWA verankert 'bottom' an der verkürzten Fensterhöhe; darum von oben her positionieren */
+  .steer,.ped{bottom:auto;top:calc(100% - var(--sabk) - var(--gap));transform:translateY(-100%)}
+  .dock{bottom:auto;top:calc(100% - var(--sabk) - var(--gap) - var(--padH) - 12px);transform:translateY(-100%)}
   .tcol{grid-column:1;align-items:stretch}
   .tbtns{grid-column:2}
   #fsb{display:none}
@@ -879,9 +879,7 @@ ST.forEach((s,i)=>objs.push({k:s.px+s.py-.3,draw:()=>station(s,i)}));
 
 /* ---------- Projektion & Zeichnen ---------- */
 let litTh=.35,W=0,H=0,S=1,ox=0,oy=0,hw=32,hh=16,zh=26,night=false,dim=1,dark=false;
-/* iOS-PWA: unten verankerte Elemente landen um die Statusleiste zu hoch; die Abweichung wird gemessen und ausgeglichen */
-function vfix(){const g=stage.getBoundingClientRect(),p=document.getElementById('vprobe');if(!p)return;const d=Math.round(g.bottom-p.getBoundingClientRect().bottom-10);document.documentElement.style.setProperty('--vfix',(d>0&&d<120?d:0)+'px')}
-function resize(){vfix();const r=stage.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;const cw=Math.round(W*d),ch=Math.round(H*d);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}ctx.setTransform(d,0,0,d,0,0);
+function resize(){const r=stage.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;const cw=Math.round(W*d),ch=Math.round(H*d);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}ctx.setTransform(d,0,0,d,0,0);
   const tb=$('topbar').getBoundingClientRect(),db=$('dbar').getBoundingClientRect(),top0=Math.min(H*.3,Math.max(40,tb.bottom-r.top+10)),bot=Math.min(H*.35,Math.max(24,r.bottom-db.top+8)),S0=Math.min(W/740,(H-top0-bot)/520),top=Math.max(0,top0-48*S0)/* oben darf die Welt etwa 1,5 Kacheln unter die Leiste ragen */;S=Math.min(W/740,(H-top-bot)/520);hw=32*S;hh=16*S;zh=26*S;ox=W/2;oy=top+(H-top-bot-510*S)/2+92*S}
 const ro=new ResizeObserver(resize);ro.observe($('game'));ro.observe($('topbar'));ro.observe($('dbar'));
 const P=(x,y,z=0)=>[ox+(x-y)*hw,oy+(x+y)*hh-z*zh];
