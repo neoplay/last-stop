@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Last Stop">
-<script>self.APP_VERSION='1.3.15'</script>
+<script>self.APP_VERSION='1.3.16'</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -778,7 +778,7 @@ const link=(a,b)=>{adj[a].push(b);adj[b].push(a);edges.push([a,b])};
 for(const c of L)for(let i=0;i<2;i++){link(id[L[i]+','+c],id[L[i+1]+','+c]);link(id[c+','+L[i]],id[c+','+L[i+1]])}
 const ST=[
  {n:'Bahnhof',c:'#e63946',x:3,y:1,px:3,py:2},{n:'Markt',c:'#f5821f',x:11,y:3,px:10,py:3},
- {n:'Zoo',c:'#2a9d8f',x:8,y:11,px:8,py:10},{n:'Hafen',c:'#3a86ff',x:1,y:8,px:2,py:8},
+ {n:'Zoo',c:'#3cc35b',x:8,y:11,px:8,py:10},{n:'Hafen',c:'#2350d8',x:1,y:8,px:2,py:8},
  {n:'Uni',c:'#9b5de5',x:6,y:4,px:7,py:4},{n:'Park',c:'#fff36a',x:9,y:6,px:9,py:7}];
 
 /* ---------- Spielregeln: Schichten, Rushhour, Personal ---------- */
@@ -1522,8 +1522,9 @@ function dayTrack(d,cur){
   return `<div class="track"><div class="td disp">Tag ${d}</div>${[0,1,2].map(i=>{const st=i<cur?'done':i===cur?'now':'';
     return `<div class="tile ${st} ${i===2?'rush':''}"><b class="disp">${i===2?'Rushhour':SHIFT[i]}</b><small>${i===2?rush.n+' · ':''}Ziel ${target(d,i)}</small><div class="st">${st==='done'?'✓ Geschafft':st==='now'?'Als Nächstes':'Später'}</div></div>`}).join('')}</div>`}
 function win(){
-  const base=[3,4,6][shift],rest=Math.floor(time/10),zins=Math.min(5,Math.floor(money/5));
-  earned={base,rest,zins,day,shift,left:Math.ceil(time),rushN:rush.n,sc:score,tg:target(day,shift)};money+=base+rest+zins;score=0;
+  /* Restzeit in ganzen, angezeigten Sekunden: 9,6 s erscheinen als 10 s und geben darum auch $1 */
+  const left=Math.ceil(time),base=[3,4,6][shift],rest=Math.floor(left/10),zins=Math.min(5,Math.floor(money/5));
+  earned={base,rest,zins,day,shift,left,rushN:rush.n,sc:score,tg:target(day,shift)};money+=base+rest+zins;score=0;
   beep(523,.15,'triangle',.06);beep(659,.15,'triangle',.06,.12);beep(784,.3,'triangle',.06,.24);
   shift++;if(shift>2){shift=0;day++;rush=RUSH[rng('rush:'+day)()*RUSH.length|0]}
   rerolls=0;rollOffers();packs=pickW(PACKS,2,rng('packs:'+day+':'+shift));packs.forEach(p=>discover('pk:'+p.id));discover('r:'+rush.id);packView=null;state='cash';if(earned.day===7&&earned.shift===2&&!endless){clearSave();victory()}else{saveRun();cashout()}
