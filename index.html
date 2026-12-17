@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Last Stop">
-<script>self.APP_VERSION='1.3.14'</script>
+<script>self.APP_VERSION='1.3.15'</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -252,7 +252,6 @@ kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.12);color:var(--
 .pq.in{opacity:.45;filter:saturate(.7)}.pq.in small{color:#9ff0c0;font-weight:600}.pq.gone{opacity:.25}
 .board .empty{font-size:14px;color:var(--soft);padding:6px 2px}
 
-
 /* Überlauf der Fahrgastreihe */
 .bqw{position:relative}
 .board.ovl .bq{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px)}
@@ -301,6 +300,10 @@ kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.12);color:var(--
 /* ---- Schmale Bildschirme (Handy hochkant) ---- */
 @media (max-width:640px){
   :root{--gap:10px;--topx:min(var(--sat),8px)}
+  /* Tabs mit Symbol: auf dem Handy drei gleich breite Spalten, Symbol über dem Text */
+  .over .ctabs:has(.mi){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .over .ctabs>button:has(.mi){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;font-size:15px}
+  .over .ctabs>button .mi{margin:0;width:18px;height:18px}
   .topbar{grid-template-columns:minmax(0,1fr) auto;gap:8px;top:calc(var(--sat) + var(--topx) + 8px)}
   .tcol{grid-column:1;align-items:stretch}
   .tbtns{grid-column:2}
@@ -470,7 +473,9 @@ button,canvas,.tpad,.gc,.bp,.cw{-webkit-touch-callout:none;-webkit-tap-highlight
 .logo{font-size:clamp(56px,9vw,120px);line-height:.9;margin:0;color:#fff;text-shadow:0 6px 0 #1d5fa8,0 12px 30px rgba(0,0,0,.5);transform:rotate(-3deg);transform-origin:left}
 .logo span{display:block;color:var(--acc);text-shadow:0 6px 0 #c8553d,0 12px 30px rgba(0,0,0,.5)}
 .tag{font-size:18px;color:#d6e2f2;margin:22px 0 26px;max-width:40ch}
-.big.cont{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 26px;line-height:1.1}.big.cont small{font:600 13px Rubik,sans-serif;opacity:.75;margin-top:3px;letter-spacing:0}
+.big{display:flex;align-items:center;gap:14px}
+.big .mi{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.big.cont{padding:8px 26px;line-height:1.1}.big.cont>span{display:flex;flex-direction:column;align-items:flex-start}.big.cont small{font:600 13px Rubik,sans-serif;opacity:.75;margin-top:3px;letter-spacing:0}
 .seede{color:#ff9a9a;font-size:14px;margin:4px 0 0;min-height:0;text-align:center}.seede:empty{display:none}
 .dgo{align-items:stretch}
 .dseed{display:flex;align-items:baseline;gap:10px;padding:0 6px 0 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.07)}
@@ -483,8 +488,11 @@ button,canvas,.tpad,.gc,.bp,.cw{-webkit-touch-callout:none;-webkit-tap-highlight
 .mbtns{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .big{min-width:280px;min-height:58px;border:0;border-radius:14px;font-size:22px;padding:0 26px;text-align:left;color:#fff;background:rgba(255,255,255,.1);border:1px solid var(--line)}
 .big.pri{background:var(--acc);color:#0f2440;box-shadow:0 4px 0 #da9603}
-@media (hover:hover){.big:hover{transform:translateX(4px)}}
-.go:hover,.bga:hover,.big.pri:hover{filter:brightness(1.06)}.go:active,.bga:active,.big.pri:active{transform:translateY(3px);box-shadow:0 1px 0 #da9603}.go.sec:active,.rr:active,.cpy:active{transform:translateY(2px);box-shadow:none}.go.sec:hover,.rr:hover,.cpy:hover{background:rgba(255,255,255,.16)}
+@media (hover:hover){.big{transition:transform .15s,background-color .15s,box-shadow .15s,filter .15s}
+.big:hover{transform:translateX(4px)}
+
+}
+.go:hover,.bga:hover,.big.pri:hover{filter:brightness(1.06)}.go:active,.bga:active,.big.pri:active{transform:translateY(3px);box-shadow:0 1px 0 #da9603}
 .big:focus-visible,.go:focus-visible,.bga:focus-visible,.cpy:focus-visible,.tk button:focus-visible,.ib:focus-visible,.rr:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .best{color:var(--soft);font-size:15px;margin-top:14px}
 .howto{padding:20px 22px;position:relative;font-size:15px}
@@ -519,8 +527,14 @@ button,canvas,.tpad,.gc,.bp,.cw{-webkit-touch-callout:none;-webkit-tap-highlight
 .pzb kbd{background:rgba(15,36,64,.15);color:#0f2440;border-bottom-color:rgba(15,36,64,.2)}
 .pzf{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .pzf .seedt{margin:0}
-.pzq{border:0;background:none;color:#ff9a9a;font:600 14px Rubik,sans-serif;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
-.pzq:hover{color:#ffc2c2}.pzq.sure{color:#fff;background:#c8323c;border-radius:10px;padding:0 12px;text-decoration:none}
+.pzq{margin-left:auto;white-space:nowrap;border:0;background:none;color:#ff9a9a;font:600 14px Rubik,sans-serif;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+.pzq:hover{color:#ffc2c2}.pzq{transition:transform .15s,background-color .15s,box-shadow .15s,color .15s}
+/* Bestätigung im Stil der übrigen Buttons: rote Fläche mit dunkler Unterkante, springt beim Erscheinen kurz auf */
+.pzq.sure{color:#fff;background:#d33a44;border-radius:12px;padding:0 16px;min-height:40px;text-decoration:none;font:16px 'Lilita One',Rubik,sans-serif;
+  box-shadow:0 3px 0 #8f1f27;animation:pzpop .25s cubic-bezier(.3,1.6,.5,1)}
+.pzq.sure:hover{color:#fff;filter:brightness(1.08)}
+.pzq.sure:active{transform:translateY(2px);box-shadow:0 1px 0 #8f1f27}
+@keyframes pzpop{from{transform:scale(.85);opacity:.4}}
 .pzq:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:8px}
 .panel h2{margin:0 0 6px;font-size:44px;line-height:1}
 .panel h3{margin:20px 0 10px;font-size:20px}
@@ -566,7 +580,7 @@ button,canvas,.tpad,.gc,.bp,.cw{-webkit-touch-callout:none;-webkit-tap-highlight
 .gc .cost,.bp .cost{display:flex;align-items:center;justify-content:center}
 .gb{border:0;border-radius:12px;min-height:44px;padding:0 18px;font:17px 'Lilita One',Rubik,sans-serif;background:var(--acc);color:#0f2440;box-shadow:0 4px 0 #da9603;width:100%}
 .gb:hover{filter:brightness(1.06)}.gb:active{transform:translateY(3px);box-shadow:0 1px 0 #da9603}
-.gb.sell{background:#3a4a66;color:#e8eef7;box-shadow:0 4px 0 #1f2a3d;font-size:14px;min-height:38px}
+.gb.sell{font-size:14px;min-height:38px}
 .gb:disabled{background:#4a5368;color:#97a3b8;box-shadow:0 4px 0 #2b3240;cursor:not-allowed}
 .gb:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .team{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
@@ -663,6 +677,7 @@ button,canvas,.tpad,.gc,.bp,.cw{-webkit-touch-callout:none;-webkit-tap-highlight
 .panel.coll{width:min(1180px,100%)}
 .ctabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
 .ctabs button{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);border-radius:10px;min-height:44px;padding:0 16px;font:17px 'Lilita One',Rubik,sans-serif}
+.ctabs button .mi{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-right:7px;vertical-align:-3px}
 .ctabs button.on{background:var(--acc);color:#0f2440;border-color:var(--acc)}
 .csec{margin-top:22px}.csec h3{font-size:26px;margin:0}.csec h3 small{font-size:16px;color:var(--soft);font-family:Rubik,sans-serif;font-weight:400}
 .csec>.earn{margin:2px 0 16px}
@@ -735,6 +750,14 @@ button,canvas,.tpad,.gc,.bp,.cw{-webkit-touch-callout:none;-webkit-tap-highlight
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 .foot p{margin:0;color:var(--soft)}
 @media (max-width:760px){.dgrid{grid-template-columns:1fr}.track{grid-template-columns:repeat(3,minmax(0,1fr))}.track .td{grid-column:1/-1;padding:6px}.title{grid-template-columns:1fr;gap:20px}.over.menu{background:rgba(5,12,26,.75)}.panel{padding:18px}.panel h2{font-size:34px}}
+
+/* ---- Sekundäre Buttons: ein Stil für alle (dunkles Glas mit heller Unterkante, die beim Drücken verschwindet) ---- */
+.big:not(.pri),.go.sec,.rr,.cpy,.gb.sell{--edge:rgba(120,140,180,.3);--eh:4px;background:rgba(255,255,255,.1);color:#fff;border:1px solid var(--line);
+  box-shadow:0 var(--eh) 0 var(--edge);transition:transform .15s,background-color .15s,box-shadow .15s}
+.rr,.cpy{--eh:3px}
+.big:not(.pri):hover,.go.sec:hover,.rr:hover,.cpy:hover,.gb.sell:hover{background-color:rgba(255,255,255,.16);filter:none}
+.big:not(.pri):active,.go.sec:active,.rr:active,.cpy:active,.gb.sell:active{transform:translateY(calc(var(--eh) - 1px));box-shadow:0 1px 0 var(--edge)}
+.rr:disabled,.go.sec:disabled{box-shadow:none;transform:none}
 </style>
 <div class="over menu" id="over"></div>
 <script>
@@ -1130,6 +1153,9 @@ function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=
   sqO=AC.createOscillator();sqO.type='sine';sqO.frequency.value=1700;const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=4;lg.gain.value=15;lf.connect(lg).connect(sqO.frequency);lf.start();sqG=AC.createGain();sqG.gain.value=0;sqO.connect(sqG).connect(sfxG);sqO.start();
   mus.next=AC.currentTime+.1}catch(e){AC=null}}
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,audioInit,true));
+/* dezenter, dumpfer Klick für Buttons, Tabs, Schliessen-X und Pfeile: tief gefiltertes Rauschen mit leisem tiefem Ton */
+function uiClick(){if(!AC||!sound)return;try{const t=AC.currentTime;noiseHit(t,.03,900,1.2,.06,'lowpass');beep(520,.04,'sine',.02)}catch(e){}}
+addEventListener('pointerdown',e=>{const b=e.target.closest?.('.big,.go,.gb,.bga,.rr,.cpy,.xb,.rarr,.bqa,.pzq,.ctabs button');if(b&&!b.disabled&&!b.classList.contains('on'))uiClick()},true);
 function beep(f,d=.08,type='square',v=.05,at=0){if(!AC||!sound)return;try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;
   o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(sfxG);o.start(t);o.stop(t+d+.02)}catch(e){}}
 function noiseHit(t,dur,freq,q,v,type='bandpass'){const s2=AC.createBufferSource();s2.buffer=noiseB;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=AC.createGain();
@@ -1608,7 +1634,7 @@ $('over').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if
   if(a==='back'){inDepot=false;intro();return}
   if(a==='fs'){fs();return}
   if(a==='resume'){resume();return}
-  if(a==='quit'&&!b.dataset.sure){b.dataset.sure=1;b.classList.add('sure');b.textContent=TOUCH?'Wirklich aufgeben? Tippe nochmals':'Wirklich aufgeben? Klicke nochmals';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.classList.remove('sure');b.textContent='Run aufgeben'}},3500);return}
+  if(a==='quit'&&!b.dataset.sure){b.dataset.sure=1;b.classList.add('sure');b.textContent='Wirklich aufgeben?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.classList.remove('sure');b.textContent='Run aufgeben'}},3500);return}
   if(a==='quit'||a==='menu'){if(a==='quit')clearSave();state='menu';intro();return}
   if(a==='shiftChange'){state='shiftChange';shiftChange();return}
   if(a==='endless'){endless=true;state='cash';saveRun();cashout();return}
@@ -1725,7 +1751,7 @@ function optsScreen(tab){if(tab)optTab=tab;inOpts=true;if(state==='menu')inColl=
   const pct=v=>Math.round(v*100)+' %',sl=(k,l)=>`<label class="orow"><span>${l}</span><input type="range" min="0" max="100" step="5" value="${Math.round(opts[k]*100)}" data-opt="${k}" aria-label="${l}"><output>${pct(opts[k])}</output></label>`,
     tg=(k,l,h)=>`<div class="orow"><span>${l}${h?`<small>${h}</small>`:''}</span><button class="tgl ${opts[k]?'on':''}" role="switch" aria-checked="${!!opts[k]}" aria-label="${l}" data-act="opt:${k}"><i></i></button></div>`;
   show('dim',`<div class="p panel coll guide optp"><div class="dh dx"><div><h2 class="disp">Optionen</h2></div><button class="xb" data-act="optclose" aria-label="Schliessen"><svg viewBox="0 0 24 24"><path d="M5.5 5l13 13.5M18.5 5.5L5 18.5"/></svg></button></div>
-   <div class="ctabs">${[['ton','Ton'],['dar','Darstellung'],['hilf','Spielhilfen']].map(([k,l])=>`<button class="${optTab===k?'on':''}" data-act="otab:${k}">${l}</button>`).join('')}</div>
+   <div class="ctabs">${[['ton','Ton'],['dar','Darstellung'],['hilf','Spielhilfen']].map(([k,l])=>`<button class="${optTab===k?'on':''}" data-act="otab:${k}">${MI[k]}${l}</button>`).join('')}</div>
    ${optTab==='ton'?`${sl('mus','Musik')}${sl('sfx','Effekte')}`:optTab==='dar'?`${tg('lowfx','Effekte reduzieren','Kein Bildschirmwackeln, kein Blitz, kein Konfetti')}${tg('snow','Schneefall')}${tg('tilt','Tiefenunschärfe','Leichte Unschärfe oben und unten')}${document.fullscreenEnabled?`<div class="orow"><span>Vollbild</span><button class="rr" data-act="fs">${document.fullscreenElement?'Beenden':'Einschalten'}</button></div>`:''}`:`${tg('lane','Fahrspur anzeigen','Gelbe Linie zur nächsten Weiche')}${tg('tips','Tooltips',TOUCH?'Infos beim Antippen der Personalkarten im Dock':'Infos, wenn du mit der Maus auf Karten, Fahrgäste und Anzeigen zeigst')}`}
    ${self.APP_VERSION?`<p class="earn" style="margin-top:18px">Version ${self.APP_VERSION}</p>`:''}</div>`)}
 function optsClose(){inOpts=false;if(state==='pause')pauseScreen();else intro()}
@@ -1743,13 +1769,22 @@ function howtoScreen(){inColl=true;
   <li>Im Schichtwechsel nach jeder Schicht stellst du Personal an, das jede Abrechnung verstärkt.</li>
   <li>Vor jedem Run wählst du im <b>Depot</b> deine Tram. Jeder Sieg schaltet eine neue frei.</li>
   <li>Überstehe die Rushhour von Tag 7, dann hast du gewonnen. Danach kannst du endlos weiterfahren.</li></ol></div>`)}
+/* Symbole der Hauptmenü-Buttons */
+const MI={play:'<svg class="mi" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
+ tram:'<svg class="mi" viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="12" rx="3"/><path d="M5 12h14M9 3h6M12 3v3M8 18l-2 3M16 18l2 3"/></svg>',
+ cards:'<svg class="mi" viewBox="0 0 24 24"><rect x="8" y="5" width="11" height="15" rx="2"/><path d="M5 8.5v9a2 2 0 0 0 2 2"/></svg>',
+ book:'<svg class="mi" viewBox="0 0 24 24"><path d="M4 5.5c2.7-1 5.3-1 8 .5v13c-2.7-1.5-5.3-1.5-8-.5zM20 5.5c-2.7-1-5.3-1-8 .5v13c2.7-1.5 5.3-1.5 8-.5z"/></svg>',
+ ton:'<svg class="mi" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+ dar:'<svg class="mi" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ hilf:'<svg class="mi" viewBox="0 0 24 24"><path d="M9 17.5h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2v.7h5.2v-.7c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
+ gear:'<svg class="mi" viewBox="0 0 24 24"><path d="M10.3 4.3c.4-1.8 2.9-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.4 1.8 2.9 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.8 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-2.9 1.8-3.4 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.3-.8-2.4-2.4a1.7 1.7 0 0 0-1-2.6c-1.8-.4-1.8-2.9 0-3.4a1.7 1.7 0 0 0 1-2.5c-.9-1.5.8-3.3 2.4-2.4a1.7 1.7 0 0 0 2.6-1.1z"/><circle cx="12" cy="12" r="3"/></svg>'};
 function intro(){inDepot=false;inColl=false;const sv=getSave();const bd=Math.floor(best/3)+1,bs=SHIFT[best%3];
   show('menu',`<div class="title"><div><h1 class="logo disp">Last<span>Stop</span></h1>
   <p class="tag">Jeder Halt ist eine Wette: Mitnehmen oder durchfahren? Sammle Gruppen, halte die Kette am Laufen und überlebe die Rushhour.</p>
-  <div class="mbtns">${sv?`<button class="big pri disp cont" data-act="cont" data-primary>Fortsetzen<small>Tag ${sv.day}${sv.endless?' · Endlos':''} · ${SHIFT[sv.shift]} · $${sv.money}</small></button>`:''}<button class="big ${sv?'':'pri '}disp" data-act="go" ${sv?'':'data-primary'}>${sv?'Neuer Run':'Run starten'}</button>
-  <button class="big disp" data-act="coll">Sammlung</button>
-  <button class="big disp" data-act="howto">Anleitung</button>
-  <button class="big disp" data-act="opts">Optionen</button></div>
+  <div class="mbtns">${sv?`<button class="big pri disp cont" data-act="cont" data-primary>${MI.play}<span>Fortsetzen<small>Tag ${sv.day}${sv.endless?' · Endlos':''} · ${SHIFT[sv.shift]} · $${sv.money}</small></span></button>`:''}<button class="big ${sv?'':'pri '}disp" data-act="go" ${sv?'':'data-primary'}>${sv?MI.tram:MI.play}<span>${sv?'Neuer Run':'Run starten'}</span></button>
+  <button class="big disp" data-act="coll">${MI.cards}<span>Sammlung</span></button>
+  <button class="big disp" data-act="howto">${MI.book}<span>Anleitung</span></button>
+  <button class="big disp" data-act="opts">${MI.gear}<span>Optionen</span></button></div>
   <p class="best">${wins?`${wins}× gewonnen · `:''}${best?`Weitester Run: Tag ${bd} · ${bs}`:'Noch kein Run gefahren'}</p></div>
   <div></div></div>`)}
 function pause(){if(state!=='play')return;state='pause';drive=brk=false;pauseScreen()}
